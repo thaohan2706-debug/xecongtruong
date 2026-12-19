@@ -7,3 +7,8 @@ More CC0 freesound recordings (trimmed copies from the civitas project): police 
 ambulance siren (brunoboselli 469363), car horns (15HPanska_Ruttner_Jan 461679, DeVern 349922, 164627), truck backup beeps (Bon_Vivant_Pictures 449081),
 lawnmower idle used for the motorbike (KieranKeegan 431477), bicycle bell (manofham 701044), construction site loop (rubberduck, OpenGameArt CC0).
 PeerJS 1.5.4 (assets/peerjs.min.js): MIT License, https://github.com/peers/peerjs. Online rooms use the free PeerJS cloud server (0.peerjs.com) for matchmaking only; game video goes device to device.
+
+3D models (assets/models):
+- school-bus.glb: "School Bus" by Quaternius (quaternius.com), CC0 1.0 public domain.
+- police-car.glb: "Police Car" by arunangshubanerjee on Pixabay (pixabay.com/3d-models/...-2064/), Pixabay Content License (free to use, no attribution required).
+- Loader: three.js r128 GLTFLoader (MIT).

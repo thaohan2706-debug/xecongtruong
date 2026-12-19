@@ -245,6 +245,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="assets/js/post.js"></script>
+<script src="assets/js/gltf.js"></script>
 <script>
 {
 if(!window.THREE){document.getElementById('loading').textContent='Could not load the 3D graphics. Please reload the page.';throw new Error('no three')}
@@ -274,7 +275,8 @@ const VEH=[
  {name:'Fire Truck',body:0xe63b3b,speed:9.5,cap:1,reach:2,fast:2,load:2,far:2,road:'fire'},
  {name:'Ambulance',body:0xf2f4f7,speed:10.5,cap:1,reach:2,fast:3,load:1,far:1,road:'amb'},
  {name:'Police Car',body:0xf2f4f7,speed:11,cap:1,reach:2,fast:3,load:1,far:1,road:'police'},
- {name:'Motor Grader',body:0xffc21a,speed:8.4,cap:3,reach:3.3,fast:2,load:2,far:2}
+ {name:'Motor Grader',body:0xffc21a,speed:8.4,cap:3,reach:3.3,fast:2,load:2,far:2},
+ {name:'School Bus',body:0xffc21a,speed:8.5,cap:1,reach:2,fast:2,load:3,far:1,road:'sbus'}
 ];
 const SITES=[
  {name:'House',kind:'house',structName:'the house',sky:0x7cc4f2,hz:0xd8f0ff,ground:0x6fbf45,dirt:0xc99a62,tree:0x3fae49,obsR:2.9,zO:-15,pad:5.6,crane:true,slab:5},
@@ -1242,7 +1244,15 @@ const RVK={
  bike(g,b,ud){wheelsRV(g,ud,[[0,.55],[0,-.55]],.36,.12);bx(.06,.06,1.1,b,0,.7,0,g);const s=bx(.06,.6,.06,b,0,.75,-.25,g);bx(.5,.05,.05,0x5a606b,0,1.05,.5,g);bx(.18,.06,.3,0x22252b,0,1.05,-.25,g);rider(g,[0xff6fa5,0xffffff,0x5cc8ff][Math.floor(Math.random()*3)],.72,-.3,.15);return 1.6},
  cyclo(g,b,ud){wheelsRV(g,ud,[[-.55,.55],[.55,.55],[0,-.85]],.35,.15);rbx(1.1,.55,.7,.12,b,0,.75,.55,g);bx(1,.1,.6,0x22252b,0,1.05,.5,g);const hood=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.7,12,1,true,0,PI),mat(0x2a6b4a,.8));hood.material.side=THREE.DoubleSide;hood.rotation.z=PI/2;hood.rotation.y=PI/2;hood.position.set(0,1.15,.35);g.add(hood);bx(.06,.06,1.3,0x3a3e44,0,.7,-.2,g);rider(g,0xf1e6d2,.75,-.7,.2);const hat=cone(.32,.22,0xf1dca0,0,1.62,-.65,g,12);return 2.4}
 };
-function roadVehicle(kind,b,ud){const g=new THREE.Group();const L=RVK[kind](g,b,ud);g.userData.len=L;return g}
+/* real 3D models (glTF) replace the hand-built body when loaded */
+const GLBS={police:{url:'assets/models/police-car.glb',rot:0},sbus:{url:'assets/models/school-bus.glb',rot:Math.PI/2}};
+function glbLoad(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();let n=0;for(const k in GLBS){const m=GLBS[k];L.load(m.url,g=>{const o=g.scene;o.rotation.y=m.rot;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
+ const w=new THREE.Group();o.position.set(-c.x,-bb.min.y,-c.z);w.add(o);o.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach(q=>{if(q.map)q.map.anisotropy=4;if(q.color&&q.name==='Windows'){q.color.setHex(0x2a4a66);q.metalness=.2;q.roughness=.1}})}});
+ m.obj=w;m.len=sz.z;m.h=sz.y;if(++n>=Object.keys(GLBS).length){try{vThumbs(0);vThumbs(1);if(state==='menu')renderMenu()}catch(e){}}},undefined,()=>{n++})}}
+RVK.sbus=(g,b,ud)=>RVK.bus(g,b,ud);
+function roadVehicle(kind,b,ud){const g=new THREE.Group();const L=RVK[kind](g,b,ud);g.userData.len=L;const M=GLBS[kind];
+ if(M&&M.obj){[...g.children].forEach(c=>g.remove(c));if(ud)ud.siren=[];const o=M.obj.clone(true),k=L/M.len;o.scale.setScalar(k);g.add(o)}
+ return g}
 function makeTraffic(kind,c){const g=roadVehicle(kind,c,null);const ao=new THREE.Mesh(aoG,aoM);const L=g.userData.len;ao.scale.set(kind==='moto'||kind==='bike'?1.3:kind==='bus'||kind==='coach'||kind==='truck'?3.4:2.6,1,L*1.3);ao.position.y=.06;ao.renderOrder=-1;g.add(ao);bakeGroup(g,new Set([ao]));return g}
 
 const atF=(fi,lat)=>{const i0=Math.floor(fi),fr=fi-i0,a=RS[((i0%RN)+RN)%RN],b=RS[(((i0+1)%RN)+RN)%RN];const tx=a.tx+(b.tx-a.tx)*fr,tz=a.tz+(b.tz-a.tz)*fr;return{x:a.x+(b.x-a.x)*fr+(-tz)*lat,z:a.z+(b.z-a.z)*fr+tx*lat,tx,tz}};
@@ -1908,7 +1918,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touch[0]={};touch[1]={}});
 addEventListener('resize',layout);
 
-$('#loading').classList.add('hidden');sndIcon();musIcon();hqIcon();menuWorld();renderMenu();layout();requestAnimationFrame(frame);
+$('#loading').classList.add('hidden');sndIcon();musIcon();hqIcon();menuWorld();renderMenu();layout();requestAnimationFrame(frame);try{glbLoad()}catch(e){}
 }
 </script>
 </body>
