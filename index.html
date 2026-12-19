@@ -656,11 +656,21 @@ new THREE.TextureLoader().load(AS+'env/quarry.jpg',t=>{t.mapping=THREE.Equirecta
 /* recorded sounds */
 const SB={};let SBload=false;
 function loopify(a,b,fd=.12){const sr=b.sampleRate,F=Math.min(Math.floor(fd*sr),Math.floor(b.length/4)),N=b.length-F,o=a.createBuffer(b.numberOfChannels,N,sr);for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=o.getChannelData(c);for(let i=0;i<N;i++)d[i]=s[i];for(let i=0;i<F;i++){const t=i/F;d[i]=s[i]*t+s[N+i]*(1-t)}}return o}
-function loadSounds(a){if(SBload||!a)return;SBload=true;const LOOP=new Set(['truck','bus','van','tractor','car','surf','falls','stream','city','freeway','wind']);
- ['truck','bus','van','tractor','car','airbrake','surf','falls','stream','city','freeway','wind','ferryhorn'].forEach(n=>{fetch(AS+'snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((res,rej)=>{const p=a.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).then(b=>{SB[n]=LOOP.has(n)?loopify(a,b,n.length>5||['surf','city','wind'].includes(n)?.6:.12):b}).catch(e=>console.warn('snd',n,e))})}
+function loadSounds(a){if(SBload||!a)return;SBload=true;const LOOP=new Set(['truck','bus','van','tractor','car','moto','surf','falls','stream','city','freeway','wind','site','siren_police','siren_amb','siren_fire','reverse']);
+ ['truck','bus','van','tractor','car','moto','airbrake','surf','falls','stream','city','freeway','wind','ferryhorn','site','siren_police','siren_amb','siren_fire','reverse','horn_car','horn_car2','horn_long','bell'].forEach(n=>{fetch(AS+'snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((res,rej)=>{const p=a.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).then(b=>{SB[n]=LOOP.has(n)?loopify(a,b,n.startsWith('siren')||n==='reverse'?.03:n.length>5||['surf','city','wind','site','moto'].includes(n)?.6:.12):b}).catch(e=>console.warn('snd',n,e))})}
 function sLoop(a,n,rate=1){const b=SB[n];if(!b)return null;const s=a.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const g=a.createGain();g.gain.value=0;s.connect(g).connect(OUT(a));try{s.start(0,Math.random()*b.duration*.9)}catch(e){s.start()}return{s,g}}
 function sOne(n,vol=.5,rate=1){const a=AC;if(!a||muted||!SB[n])return false;const s=a.createBufferSource();s.buffer=SB[n];s.playbackRate.value=rate;const g=a.createGain();g.gain.value=vol;s.connect(g).connect(OUT(a));s.start();return true}
-function engKind(p){const r=p.v.road;if(r==='bus'||r==='fire')return['bus',1];if(r==='moto')return['car',1.55];if(r)return['car',1];return[['truck',1],['van',.85],['tractor',.9],['truck',.92],['truck',1.05],['tractor',1],['tractor',.8]][p.vi]||['truck',1]}
+
+const SIRK={police:'siren_police',amb:'siren_amb',fire:'siren_fire'};
+function hornFor(p){const r=p.v.road,a=ac();if(!a||muted)return;
+ if(SIRK[r]){p.sirT=p.sirT>0?0:10}
+ const h=r==='taxi'?['horn_car2',1]:r==='moto'?['horn_car2',1.35]:r==='bus'||r==='fire'?['horn_long',.78]:r?['horn_car',1]:['horn_long',.68];
+ if(!sOne(h[0],.55,h[1]))sfx.horn()}
+function vehSoundTick(p,dt){const e=p.eng;if(!e||!AC)return;const a=AC,t=a.currentTime,on=muted?0:1,k=SIRK[p.v.road];
+ if(k){if(p.sirT>0)p.sirT-=dt;if(!e.sir&&SB[k])e.sir=sLoop(a,k);if(e.sir)e.sir.g.gain.setTargetAtTime(on*(p.sirT>0?.3:0),t,.15)}
+ if(!p.v.road){if(!e.rev&&SB.reverse)e.rev=sLoop(a,'reverse');if(e.rev)e.rev.g.gain.setTargetAtTime(on*(p.spd<-.4?.28:0),t,.05)}}
+
+function engKind(p){const r=p.v.road;if(r==='bus'||r==='fire')return['bus',1];if(r==='moto')return['moto',1];if(r)return['car',1];return[['truck',1],['van',.85],['tractor',.9],['truck',.92],['truck',1.05],['tractor',1],['tractor',.8]][p.vi]||['truck',1]}
 
 function setEnv(s){if(envRT)envRT.dispose();const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:skyTex(s.sky,s.hz),side:THREE.BackSide})));const gd=new THREE.Mesh(new THREE.CircleGeometry(49,32),new THREE.MeshBasicMaterial({color:col(s.ground)}));gd.rotation.x=-PI/2;gd.position.y=-2;es.add(gd);const sn=new THREE.Mesh(new THREE.SphereGeometry(4,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(8,7,5.5)}));sn.position.set(18,32,14).setLength(44);es.add(sn);envRT=pmrem.fromScene(es,.03);scene.environment=HDRENV||envRT.texture}
 function buildWorld(si){
@@ -807,7 +817,7 @@ let cdT=[];
 function startRace(){
  useTrack(false);ac();engineStop();musicStop();cdT.forEach(clearTimeout);document.body.classList.remove('inmenu');state='count';$('#menu').classList.add('hidden');$('#win').classList.add('hidden');$('#hud').classList.remove('hidden');
  buildRace();zones=[];res=[];players=[];winZone=null;BND=95;zmin=-95;finCount=0;
- const defs=[{team:0,v:S.v[0],c:BODY[S.c[0]].c}];if(S.mode==='2p')defs.push({team:1,v:S.v[1],c:BODY[S.c[1]].c});const AT=[2,3,4];let k=0;while(S.mode!=='2p'&&defs.length<4){defs.push({team:AT[k],v:Math.floor(Math.random()*7),ai:true,c:[0x5cc84a,0xff8a1a,0x9b6bff][k]});k++}
+ const defs=[{team:0,v:S.v[0],c:BODY[S.c[0]].c}];if(S.mode==='2p')defs.push({team:1,v:S.v[1],c:BODY[S.c[1]].c});const AT=[2,3,4];let k=0;while(S.mode!=='2p'&&defs.length<4){defs.push({team:AT[k],v:Math.floor(Math.random()*VEH.length),ai:true,c:[0x5cc84a,0xff8a1a,0x9b6bff][k]});k++}
  defs.forEach((d,i)=>{const obj=makeVehicle(d.v,TEAM[d.team].c,d.c);obj.scale.setScalar(vScale());world.add(obj);const si=(RN-5-Math.floor(i/2)*12)%RN,s=RS[si],lat=i%2?2.3:-2.3;
   const p={i,vi:d.v,team:d.team,v:VEH[d.v],obj,ai:!!d.ai,x:s.x+s.nx*lat,z:s.z+s.nz*lat,rot:Math.atan2(s.tx,s.tz),spd:0,ps:0,acc:0,turn:0,cargo:0,load:[],act:null,jig:0,hop:0,hopV:0,mul:1,wait:0,exT:0,ri:si,lap:-1,half:true,fin:0,metric:-10,lane:lat,boost:0,aiF:rnd(.9,.99),off:0,elev:0};
   if(!p.ai){const rg=new THREE.Mesh(new THREE.RingGeometry(2,2.35,36),new THREE.MeshBasicMaterial({color:TEAM[d.team].c,transparent:true,opacity:.7,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.12;obj.add(rg)}players.push(p)});
@@ -1217,14 +1227,14 @@ function engineTick(p,dt){const e=p.eng;if(!e||!AC)return;const a=AC,x=e.x||(e.x
  x.turbo.o.frequency.setTargetAtTime(2200+r*2200,t,.15);x.turbo.g.gain.setTargetAtTime(on*big*(r>.55&&sp>2?.0035*(r-.4):0),t,.2);
  const zk=S.game==='drive'?zoneAt(p.ri).k:'',dirt=S.game!=='drive'||DIRTK.has(zk)||ROUTES[curRoute]&&ROUTES[curRoute].dirt;
  x.tire.f.frequency.setTargetAtTime(dirt?520:900,t,.2);x.tire.g.gain.setTargetAtTime(on*Math.min(1,sp/8)*(dirt?.09:.05),t,.12);x.grav.g.gain.setTargetAtTime(on*(dirt?Math.min(1,sp/7)*.03*(.6+Math.random()*.8):0),t,.03);x.wind.g.gain.setTargetAtTime(on*sf*sf*.05,t,.2);
- if(sp<.4&&x.wasFast){x.wasFast=0;if(big)airBrake()}if(sp>4)x.wasFast=1}
-function engineExtrasStop(p){const sm=p.eng&&p.eng.smp;if(sm){try{sm.s.stop()}catch(e){}p.eng.smp=null}const x=p.eng&&p.eng.x;if(!x)return;[x.rum,x.tire,x.grav,x.wind].forEach(n=>{try{n.g.disconnect()}catch(e){}});[x.whine,x.turbo].forEach(n=>{try{n.o.stop()}catch(e){}})}
+ if(sp<.4&&x.wasFast){x.wasFast=0;if(big)airBrake()}if(sp>4)x.wasFast=1;vehSoundTick(p,dt)}
+function engineExtrasStop(p){const sm=p.eng&&p.eng.smp;if(sm){try{sm.s.stop()}catch(e){}p.eng.smp=null}['sir','rev'].forEach(k=>{const n=p.eng&&p.eng[k];if(n){try{n.s.stop()}catch(e){}p.eng[k]=null}});const x=p.eng&&p.eng.x;if(!x)return;[x.rum,x.tire,x.grav,x.wind].forEach(n=>{try{n.g.disconnect()}catch(e){}});[x.whine,x.turbo].forEach(n=>{try{n.o.stop()}catch(e){}})}
 /* ambience */
 let AMB=null;function ambStart(){const a=ac();if(!a||AMB)return;AMB={smp:{},wave:chain(a,nsrc(a),'lowpass',500,.5,0),city:chain(a,nsrc(a),'lowpass',260,.6,0),roar:chain(a,nsrc(a),'bandpass',700,.5,0),bird:0,horn:3}}
 function ambStop(){if(!AMB)return;for(const k in AMB.smp){try{AMB.smp[k].s.stop()}catch(e){}}[AMB.wave,AMB.city,AMB.roar].forEach(n=>{try{n.g.disconnect()}catch(e){}});AMB=null}
 const WATK=new Set(['beach','river','stream','ferry','cable','bridge']),CITYK=new Set(['city','lmk','tall','over','hwy','toll','factory']),BIRDK=new Set(['country','hill','forest','coco','dalat','temple','mount','lumber','falls','stream','rocky']);
 function ambTick(dt){if(!AMB||!AC||!humans[0])return;const a=AC,t=a.currentTime,on=muted?0:1,p=humans[0];let k='country';if(S.game==='drive')k=zoneAt(p.ri).k;const sw=.5+.5*Math.sin(t*.55)*Math.sin(t*.23+1);
- const HW=new Set(['hwy','toll','factory','over']),want={surf:k==='beach'||k==='ferry'?.55:0,stream:k==='stream'||k==='river'||k==='coco'?.35:0,falls:k==='falls'?.7:0,city:CITYK.has(k)&&!HW.has(k)?.4:0,freeway:HW.has(k)?.35:0,wind:k==='mount'||k==='rocky'||k==='hill'||k==='dunes'?.25:.08};let gotS=false;
+ const HW=new Set(['hwy','toll','factory','over']),want={surf:k==='beach'||k==='ferry'?.55:0,stream:k==='stream'||k==='river'||k==='coco'?.35:0,falls:k==='falls'?.7:0,city:CITYK.has(k)&&!HW.has(k)?.4:0,freeway:HW.has(k)?.35:0,wind:k==='mount'||k==='rocky'||k==='hill'||k==='dunes'?.25:.08,site:S.game==='build'?.3:k==='site'?.35:0};let gotS=false;
  for(const n in want){if(!SB[n])continue;gotS=true;let m=AMB.smp[n];if(!m&&want[n]>0)m=AMB.smp[n]=sLoop(a,n);if(m)m.g.gain.setTargetAtTime(on*want[n]*(S.game==='drive'?1:.5),t,.8)}
  AMB.wave.g.gain.setTargetAtTime(gotS?0:on*(WATK.has(k)?.05+.07*sw:0),t,.6);AMB.city.g.gain.setTargetAtTime(gotS?0:on*(CITYK.has(k)?.06:0),t,.8);
  let fall=0;if(S.game==='drive'&&k==='falls'&&!SB.falls)fall=.12;AMB.roar.g.gain.setTargetAtTime(on*fall,t,.6);
@@ -1362,7 +1372,7 @@ function complete(z){
  $('#wt').textContent=t;$('#wm').textContent=m;
  setTimeout(()=>{if(state==='cele'){state='explore';winZone=null;for(const r of res)world.remove(r.g);res=[];$('#nextLv').classList.toggle('hidden',lv()>=3);$('#win').classList.remove('hidden');humans.forEach(h=>toast(h,'Let’s drive around and look!'));say('Drive around and look at what you built!',true)}},3600);
 }
-function horn(i){const p=humans[i];if(!p||!/^(play|explore|count|race|rfin|drive)$/.test(state))return;sfx.horn();p.hopV=7;toast(p,'Beep beep!');workers.forEach(w=>{if(Math.hypot(w.g.position.x-p.x,w.g.position.z-p.z)<9)w.cheer=1.2})}
+function horn(i){const p=humans[i];if(!p||!/^(play|explore|count|race|rfin|drive)$/.test(state))return;hornFor(p);p.hopV=1.6;toast(p,'Beep beep!');workers.forEach(w=>{if(Math.hypot(w.g.position.x-p.x,w.g.position.z-p.z)<9)w.cheer=1.2})}
 
 /* ---------- per-frame vehicle visuals ---------- */
 const tmpV=new V3();
@@ -1462,7 +1472,7 @@ function vThumbs(t){const tr=thumbR();TS.background=null;VEH.forEach((v,i)=>{con
 /* ---------- menu ---------- */
 const stat=(l,n)=>`<span class="srow"><span>${l}</span><span class="dots">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</span></span>`;
 function renderMenu(){
- [0,1].forEach(pi=>{if(S.game!=='drive'&&VEH[S.v[pi]].road)S.v[pi]=pi;$('#vg'+pi).classList.toggle('many',S.game==='drive');$('#vg'+pi).innerHTML=VEH.map((v,i)=>(S.game!=='drive'&&v.road)?'':`<button class="opt" data-p="${pi}" data-v="${i}" aria-pressed="${S.v[pi]===i}"><img alt="" src="${thumbs[pi][i]}">${v.name}<span class="st">${stat('Fast',v.fast)}${stat('Carry',v.load)}${stat('Reach',v.far)}</span></button>`).join('')});
+ [0,1].forEach(pi=>{if(S.game==='build'&&VEH[S.v[pi]].road)S.v[pi]=pi;$('#vg'+pi).classList.toggle('many',S.game!=='build');$('#vg'+pi).innerHTML=VEH.map((v,i)=>(S.game==='build'&&v.road)?'':`<button class="opt" data-p="${pi}" data-v="${i}" aria-pressed="${S.v[pi]===i}"><img alt="" src="${thumbs[pi][i]}">${v.name}<span class="st">${stat('Fast',v.fast)}${stat('Carry',v.load)}${stat('Reach',v.far)}</span></button>`).join('')});
  $('#lvg').innerHTML=[1,2,3].map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'★'.repeat(k)}</span>Level ${k}: ${LVN[k]}<small>${['','Small build, quick to finish','A bigger build','The biggest build'][k]}</small></button>`).join('');$('#sg').innerHTML=SITES.map((s,i)=>`<button class="opt" data-site="${i}" aria-pressed="${S.site===i}"><img alt="" src="${sthumbs[i]}">${s.name}<small>${s.desc}</small></button>`).join('');
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===S.style));

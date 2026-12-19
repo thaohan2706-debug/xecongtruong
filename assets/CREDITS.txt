@@ -3,3 +3,6 @@ Textures (Poly Haven, polyhaven.com): aerial_grass_rock, rocky_trail, aerial_roc
 Sky light: quarry_01 (Poly Haven), from the three.js examples, converted to JPG.
 Sounds (freesound.org CC0 recordings, as collected in the CityAudio pack): truck/bus diesel idle, diesel van, tractor, small car,
 air brake, ferry horn, surf, waterfall, stream, downtown street, freeway, breeze.
+More CC0 freesound recordings (trimmed copies from the civitas project): police siren (hyderpotter 268809), fire truck siren (contramundum 315758),
+ambulance siren (brunoboselli 469363), car horns (15HPanska_Ruttner_Jan 461679, DeVern 349922, 164627), truck backup beeps (Bon_Vivant_Pictures 449081),
+lawnmower idle used for the motorbike (KieranKeegan 431477), bicycle bell (manofham 701044), construction site loop (rubberduck, OpenGameArt CC0).
