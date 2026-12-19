@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
 <title>Happy Construction Trucks</title><link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2"><link rel="apple-touch-icon" href="icons/icon-180.png?v=2"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffc21a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Happy Trucks">
 <meta name="claude:search" content="A 3D game for kids 4-7: drive construction trucks, build houses, bridges and castles, race on dirt tracks and take road trips across Vietnam. Learn English while you play.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,6 +125,8 @@ h2{font-size:18px;margin:8px 0 5px}.step{padding:0 20px 12px}
 #gPad{position:absolute;inset:auto 0 16px 0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}#gPad div{display:flex;gap:12px;pointer-events:auto}#gPad button{width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.82);font:900 26px system-ui,sans-serif;color:#1d2a44;touch-action:none;user-select:none;-webkit-user-select:none}#gPad button.on{background:#ef3b5a;color:#fff}#gPad button.sm{font-size:15px}
 #sgrow #sg{flex:1;min-width:0}
 .stabs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.stabs button{border:0;border-radius:999px;padding:7px 16px;font:inherit;font-weight:800;background:#e6ecf3;color:#1d2a44;cursor:pointer}.stabs button[aria-pressed=true]{background:#1d2a44;color:#fff}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}#game,#hud,#guest{touch-action:none}
+@media(max-width:760px){#top{left:8px;right:8px;transform:none;flex-wrap:wrap;justify-content:flex-end;top:calc(env(safe-area-inset-top,0px) + 6px)}#top #home{margin-right:auto}#bars{order:9;flex:1 1 100%;min-width:0;overflow:hidden;font-size:13px}#job{top:auto;bottom:calc(50% + 10px)}}
 </style>
 </head>
 <body class="inmenu">
@@ -282,6 +284,7 @@ function silentWav(){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer
 let SIL=null;function audioUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
  if(/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){if(!SIL){SIL=document.createElement('audio');SIL.setAttribute('playsinline','');SIL.setAttribute('x-webkit-airplay','deny');SIL.loop=true;SIL.preload='auto';SIL.src=silentWav()}if(SIL.paused)SIL.play().catch(()=>{})}
  const c=ac();if(c){if(c.state!=='running')c.resume().catch(()=>{});if(!c.__unl){c.__unl=1;try{const bf=c.createBuffer(1,1,22050),sr=c.createBufferSource();sr.buffer=bf;sr.connect(c.destination);sr.start(0)}catch(e){}}}}
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 ['touchend','click','keydown','pointerup'].forEach(ev=>addEventListener(ev,audioUnlock,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC){AC.resume().catch(()=>{});if(SIL&&SIL.paused)SIL.play().catch(()=>{})}});
 let OUTN=null;function OUT(a){if(!OUTN){OUTN=a.createBiquadFilter();OUTN.type='lowpass';OUTN.frequency.value=20000;OUTN.connect(a.destination)}return OUTN}
