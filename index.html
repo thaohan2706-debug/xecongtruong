@@ -141,6 +141,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
     <button class="ib" id="snd" aria-label="Sound on or off"></button>
     <button class="ib" id="mus" aria-label="Music on or off"></button>
     <button class="ib hidden" id="camb" aria-label="Change view">🎥</button>
+    <button class="ib hidden" id="hqb" aria-label="Graphics quality" title="Best graphics on or off">✨</button>
   </div>
 </div>
 
@@ -231,6 +232,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/js/post.js"></script>
 <script>
 {
 if(!window.THREE){document.getElementById('loading').textContent='Could not load the 3D graphics. Please reload the page.';throw new Error('no three')}
@@ -881,6 +883,21 @@ const hemi=new THREE.HemisphereLight(0xd6ecff,0x88aa66,.4);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,2.1);sun.position.set(18,32,14);sun.castShadow=true;sun.shadow.mapSize.set(LOWP?1024:2048,LOWP?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:120});scene.add(sun);scene.add(sun.target);
 const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:puffT,color:0xfff3c4,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:.95}));sunGlow.scale.setScalar(70);scene.add(sunGlow);const sunCore=new THREE.Sprite(new THREE.SpriteMaterial({map:puffT,color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sunCore.scale.setScalar(18);scene.add(sunCore);
+
+/* ---------- best graphics (desktop): soft contact shadows (SSAO), glow (bloom), color grade, SMAA ---------- */
+const HQOK=!LOWP&&!!THREE.EffectComposer&&!!THREE.SSAOPass&&renderer.capabilities.isWebGL2;
+const PP={on:false,comp:null,ssao:null,w:0,h:0,cam:null,acc:0,n:0,low:0};
+try{PP.on=HQOK&&localStorage.getItem('hq')!=='0'}catch(e){PP.on=HQOK}
+if(HQOK){sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=3}
+const FinalShader={uniforms:{tDiffuse:{value:null},vig:{value:.3},sat:{value:1.07},con:{value:1.05}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;uniform float vig,sat,con;varying vec2 vUv;vec3 toS(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}void main(){vec4 t=texture2D(tDiffuse,vUv);vec3 c=toS(max(t.rgb,0.));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;vec2 d=vUv-.5;c*=1.-vig*dot(d,d)*1.6;gl_FragColor=vec4(clamp(c,0.,1.),1.);}'};
+function ppSetup(cam,w,h){if(PP.comp){PP.comp.renderTarget1.dispose();PP.comp.renderTarget2.dispose();PP.comp.passes.forEach(p=>p.dispose&&p.dispose())}
+ const C=new THREE.EffectComposer(renderer);C.setPixelRatio(renderer.getPixelRatio());C.setSize(w,h);
+ const ao=new THREE.SSAOPass(scene,cam,w,h);ao.kernelRadius=1.1;ao.minDistance=.0004;ao.maxDistance=.012;C.addPass(ao);
+ C.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w,h),.3,.5,.88));C.addPass(new THREE.ShaderPass(FinalShader));C.addPass(new THREE.SMAAPass(w,h));
+ Object.assign(PP,{comp:C,ssao:ao,w,h,cam})}
+function ppFps(dt){if(!PP.on)return;PP.acc+=dt;PP.n++;if(PP.acc>=2){const f=PP.n/PP.acc;PP.acc=0;PP.n=0;PP.low=f<32?PP.low+1:0;if(PP.low>=3){PP.on=false;hqIcon()}}}
+function hqIcon(){const b=$('#hqb');if(!b)return;b.classList.toggle('hidden',!HQOK);b.style.opacity=PP.on?1:.45}
 let world=new THREE.Group();scene.add(world);
 const cams=[0,1].map(()=>{const c=new THREE.PerspectiveCamera(46,1,.5,320);c.position.set(0,20,20);c.userData.look=new V3();return c});
 
@@ -933,10 +950,16 @@ function vehSoundTick(p,dt){const e=p.eng;if(!e||!AC)return;const a=AC,t=a.curre
 function engKind(p){const r=p.v.road;if(r==='bus'||r==='fire')return['bus',1];if(r==='moto')return['moto',1];if(r)return['car',1];return[['truck',1],['van',.85],['tractor',.9],['truck',.92],['truck',1.05],['tractor',1],['tractor',.8],0,0,0,0,0,0,0,['tractor',.95]][p.vi]||['truck',1]}
 
 function setEnv(s){if(envRT)envRT.dispose();const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:skyTex(s.sky,s.hz),side:THREE.BackSide})));const gd=new THREE.Mesh(new THREE.CircleGeometry(49,32),new THREE.MeshBasicMaterial({color:col(s.ground)}));gd.rotation.x=-PI/2;gd.position.y=-2;es.add(gd);const sn=new THREE.Mesh(new THREE.SphereGeometry(4,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(8,7,5.5)}));sn.position.set(18,32,14).setLength(44);es.add(sn);envRT=pmrem.fromScene(es,.03);scene.environment=HDRENV||envRT.texture}
+function siteGrass(s){if(s.palm)return;const N=LOWP?2600:9000,gg=new THREE.ConeGeometry(.07,.62,3);gg.translate(0,.31,0);const im=new THREE.InstancedMesh(gg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85}),N),d=new THREE.Object3D(),c=new THREE.Color(),base=new THREE.Color(col(0x4f9a35));
+ const fm=new THREE.InstancedMesh(new THREE.SphereGeometry(.11,6,4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6}),N/14|0),FC=[0xffffff,0xffe14d,0xff8fb3,0xb388ff].map(k=>new THREE.Color(k));let n=0,m=0;
+ for(let t=0;t<N*3&&n<N;t++){const x=rnd(-B-24,B+24),z=rnd(-B-22,B+22);if(Math.abs(x)<B+3&&Math.abs(z)<B+3)continue;if((s.river||s.sea)&&z<0)continue;if(obstacles.some(q=>Math.hypot(q.x-x,q.z-z)<q.r))continue;
+  for(let k=0;k<4&&n<N;k++){d.position.set(x+rnd(-.35,.35),-.02,z+rnd(-.35,.35));d.rotation.set(rnd(-.3,.3),rnd(0,6),rnd(-.3,.3));d.scale.set(1,rnd(.6,1.6),1);d.updateMatrix();im.setMatrixAt(n,d.matrix);c.copy(base).offsetHSL(rnd(-.03,.04),rnd(-.1,.1),rnd(-.08,.08));im.setColorAt(n,c);n++}
+  if(m<fm.count&&Math.random()<.25){d.position.set(x,.5,z);d.rotation.set(0,0,0);d.scale.setScalar(rnd(.8,1.3));d.updateMatrix();fm.setMatrixAt(m,d.matrix);fm.setColorAt(m,FC[m%4]);m++}}
+ im.count=n;fm.count=m;im.receiveShadow=true;world.add(im);world.add(fm)}
 function buildWorld(si){
  scene.remove(world);world=new THREE.Group();scene.add(world);conf=[];flyers=[];anims=[];parts=[];bodies=[];workers=[];cranes=[];cones=[];clouds=[];obstacles=[];movers=[];
  const s=SITES[si],R=seeded(7+si);scene.background=skyTex(s.sky,s.hz);scene.fog=new THREE.Fog(col(s.hz),S.mode==='2p'?90:55,S.mode==='2p'?200:140);hemi.groundColor.set(col(s.ground));setEnv(s);
- const gt=tex(s.palm?sandC:grassC,40,40);const gp=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({map:gt,color:col(s.ground),roughness:1,normalMap:s.palm?PHOTO.n.dirt:PHOTO.n.grass,normalScale:new THREE.Vector2(.8,.8)}));gp.rotation.x=-PI/2;gp.receiveShadow=true;world.add(gp);mountains(12,112,128,null,si*3+2,0,.9);
+ const gt=tex(s.palm?sandC:grassC,40,40);const gp=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({map:gt,color:col(s.ground),roughness:1,normalMap:s.palm?PHOTO.n.dirt:PHOTO.n.grass,normalScale:new THREE.Vector2(.8,.8)}));gp.rotation.x=-PI/2;gp.receiveShadow=true;world.add(gp);mountains(12,112,128,null,si*3+2,0,.9);try{siteGrass(s)}catch(e){}
  const top=B+2,bot=s.river?-22.3:-B-2;zmin=s.river?-20.6:-B;
  G=groundPaint(s,2*B+4,top-bot,0,(top+bot)/2);G.t.wrapS=G.t.wrapT=THREE.ClampToEdgeWrapping;G.t.repeat.set(1,1);
  const dp=new THREE.Mesh(new THREE.PlaneGeometry(2*B+4,top-bot),new THREE.MeshStandardMaterial({map:G.t,roughness:1}));dp.position.set(0,.02,(top+bot)/2);dp.rotation.x=-PI/2;dp.receiveShadow=true;world.add(dp);
@@ -1739,7 +1762,7 @@ function frame(now){requestAnimationFrame(frame);if(NET.gv){last=now;return}cons
   else if(/^(count|race|rfin|drive)$/.test(state)){const rc=raceCam(cam,dt);t=rc.t;o=rc.o}
   else{let k=cam.aspect<1?1.45:1,p=humans[0]||players[0],cx=p.x,cz=p.z;if(humans.length>1){const q=humans[1];cx=(p.x+q.x)/2;cz=(p.z+q.z)/2;const sx=Math.abs(p.x-q.x)/Math.max(.6,cam.aspect),sz=Math.abs(p.z-q.z);k*=clamp(1+Math.max(sx,sz*1.2)/20,1,2.8)}t=new V3(cx,p.elev||0,cz-1.5);o=new V3(0,15*k,15*k)}
   const tp=t.clone().add(o),f=(snap||(camMode===2&&humans.length<2&&/^(count|race|rfin|drive)$/.test(state)))?1:1-Math.exp(-3*dt);cam.position.lerp(tp,f);cam.userData.look.lerp(t,f);cam.lookAt(cam.userData.look);
-  const y=H-r.y-r.h;renderer.setViewport(r.x,y,r.w,r.h);renderer.setScissor(r.x,y,r.w,r.h);renderer.render(scene,cam)});
+  const y=H-r.y-r.h;if(PP.on&&vs.length===1){renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(PP.w!==r.w||PP.h!==r.h||PP.cam!==cam)ppSetup(cam,r.w,r.h);PP.comp.render(dt)}else{renderer.setViewport(r.x,y,r.w,r.h);renderer.setScissor(r.x,y,r.w,r.h);renderer.render(scene,cam)}});ppFps(dt);
  {const L=cams[0].userData.look;sun.position.set(L.x+18,L.y+32,L.z+14);sun.target.position.copy(L);const c0=cams[0].position;tmpV.set(18,32,14).normalize().multiplyScalar(240).add(c0);sunGlow.position.copy(tmpV);sunCore.position.copy(tmpV)}
  snap=false;
 }
@@ -1848,6 +1871,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.site){S.site=+b.dataset.site;sfx.click();renderMenu();menuWorld();say(SITES[S.site].name,true)}
  else if(b.dataset.go){sfx.click();const g=b.dataset.go;if(g==='play')(S.game==='race'?startRace():S.game==='drive'?startDrive():startGame());else if(g==='next'){S.lv=Math.min(5,lv()+1);startGame()}else if(state!=='menu')toMenu(+g);else step(+g)}
  else if(b.id==='home'){sfx.click();toMenu(1)}
+ else if(b.id==='hqb'){PP.on=!PP.on;PP.low=0;try{localStorage.setItem('hq',PP.on?'1':'0')}catch(e){}hqIcon();sfx.click();say(PP.on?'Best graphics on':'Best graphics off',true)}
  else if(b.id==='camb'){camMode=(camMode+1)%(humans.length>1?2:3);sfx.click();say(['Behind view','Far view','Cabin view'][camMode],true);snap=true}
  else if(b.id==='mus'){musicOn=!musicOn;musIcon();if(!musicOn)musicStop();else musicStart(state==='menu'?[S.v[0]]:[...new Set(humans.map(p=>p.vi))])}
  else if(b.id==='snd'){muted=!muted;sndIcon();if(muted)try{speechSynthesis.cancel()}catch(e){}else sfx.click()}
@@ -1863,7 +1887,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touch[0]={};touch[1]={}});
 addEventListener('resize',layout);
 
-$('#loading').classList.add('hidden');sndIcon();musIcon();menuWorld();renderMenu();layout();requestAnimationFrame(frame);
+$('#loading').classList.add('hidden');sndIcon();musIcon();hqIcon();menuWorld();renderMenu();layout();requestAnimationFrame(frame);
 }
 </script>
 </body>
