@@ -137,6 +137,8 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 #gsw{display:flex;gap:6px;justify-content:center;margin-top:8px}#gsw button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--k);box-shadow:0 0 0 2px #ccd}#gsw button[aria-pressed=true]{box-shadow:0 0 0 4px #ef3b5a}
 #gWait:not(.hidden)~#gPad{display:none}#gTap{top:12px!important;left:auto!important;right:12px;transform:none!important;font-size:15px!important;padding:9px 14px!important;z-index:2}
 #gvg button{width:74px!important;font-size:11px!important}#gWait .gwt{font-size:17px}
+#gHud{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff;border-left:9px solid #ef3b5a;border-radius:14px;padding:6px 14px;font:800 15px system-ui,sans-serif;color:#1d2a44;max-width:60vw;text-align:center;white-space:pre-line}
+#gVid{object-fit:cover!important}
 </style>
 </head>
 <body class="inmenu">
@@ -182,8 +184,12 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
           <svg viewBox="0 0 120 80"><circle cx="38" cy="34" r="20" fill="#2f7cf6"/><circle cx="31" cy="30" r="3" fill="#fff"/><circle cx="45" cy="30" r="3" fill="#fff"/><path d="M30 41q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="66" y="16" width="38" height="36" rx="8" fill="#22b573"/><rect x="83" y="6" width="4" height="10" fill="#22b573"/><circle cx="85" cy="6" r="4" fill="#ffc21a"/><rect x="73" y="26" width="8" height="8" rx="2" fill="#fff"/><rect x="89" y="26" width="8" height="8" rx="2" fill="#fff"/><rect x="76" y="41" width="18" height="4" rx="2" fill="#fff"/></svg>
           1 kid + Robo Buddy<small>The computer drives a truck with you</small>
         </button>
+        <button class="opt" data-mode="net" aria-pressed="false">
+          <svg viewBox="0 0 120 80"><rect x="8" y="18" width="40" height="30" rx="4" fill="#2f7cf6"/><rect x="72" y="18" width="40" height="30" rx="4" fill="#ef3b5a"/><rect x="20" y="50" width="16" height="5" fill="#2f7cf6"/><rect x="84" y="50" width="16" height="5" fill="#ef3b5a"/><path d="M50 33q10-12 20 0" stroke="#22b573" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="60" cy="24" r="4" fill="#22b573"/></svg>
+          With a friend<small>2 devices, each sees their own truck</small>
+        </button>
       </div>
-      <div class="netrow"><span>👫 2 kids, 2 devices (same Wi-Fi):</span><button id="netH" type="button">Host a room</button><input id="netCode" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Room code"><button id="netJ" type="button">Join</button><span id="netSt"></span></div>
+      <div class="netrow hidden" id="netrow"><span>👫 Your friend opens the game on another device:</span><button id="netH" type="button">Host a room</button><input id="netCode" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Room code"><button id="netJ" type="button">Join</button><span id="netSt"></span></div>
       <div id="styleBox"><h2>How do you want to play?</h2>
       <div class="opts">
         <button class="opt" data-style="coop" aria-pressed="true">
@@ -223,7 +229,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </div>
 
 <div id="count" class="hidden"></div>
-<div id="guest" class="hidden"><video id="gVid" autoplay playsinline></video><div id="gWait"><div class="gwt">Pick your truck! Your friend picks the game. 🚚</div><div id="gvg"></div><div id="gsw"></div></div><button id="gTap" class="hidden">Tap to start video and sound</button><button id="gExit">✕ Leave room</button>
+<div id="guest" class="hidden"><video id="gVid" autoplay playsinline></video><div id="gWait"><div class="gwt">Pick your truck! Your friend picks the game. 🚚</div><div id="gvg"></div><div id="gsw"></div></div><button id="gTap" class="hidden">Tap to start video and sound</button><button id="gExit">✕ Leave room</button><div id="gHud" class="hidden"></div>
 <div id="gPad"><div><button data-gk="ArrowLeft" aria-label="Steer left">◀</button><button data-gk="ArrowRight" aria-label="Steer right">▶</button></div><div><button class="sm" data-gk="ShiftRight">Turbo</button><button class="sm" data-gk="Enter">Beep</button><button data-gk="ArrowDown" aria-label="Brake">▼</button><button data-gk="ArrowUp" aria-label="Go">▲</button></div></div></div>
 <div id="win" class="screen hidden">
   <div class="card">
@@ -1129,7 +1135,7 @@ function raceDrive(p,inp,dt){const th=-inp.z,st=inp.x,max=p.v.speed*p.mul*boostO
  const acc=(p.spd-p.ps)/Math.max(dt,1e-3);p.ps=p.spd;p.acc+=(acc-p.acc)*Math.min(1,6*dt);p.turn+=(angDiff(p.rot,r0)/Math.max(dt,1e-3)-p.turn)*Math.min(1,6*dt);
  p.jig*=Math.exp(-4*dt);p.hopV-=(p.hop>.3?18:30)*dt;p.hop+=p.hopV*dt;if(p.hop>HOPMAX()){p.hop=HOPMAX();p.hopV=Math.min(p.hopV,0)}if(p.hop<=0){p.hop=0;p.hopV=0}}
 let camH=null,camMode=0;
-function raceCam(cam,dt){if(OUTN&&AC)OUTN.frequency.setTargetAtTime(camMode===2&&humans.length<2?650:20000,AC.currentTime,.15);const bo=humans.some(h=>h.boost>0);const fv=bo?58:46;if(Math.abs(cam.fov-fv)>.05){cam.fov+=(fv-cam.fov)*Math.min(1,4*dt);cam.updateProjectionMatrix()}const hs=humans,two=hs.length>1;let cx=hs[0].x,cz=hs[0].z,cy=hs[0].elev||0,h,k=cam.aspect<1?1.3:1;
+function raceCam(cam,dt){if(OUTN&&AC)OUTN.frequency.setTargetAtTime(camMode===2&&humans.length<2?650:20000,AC.currentTime,.15);const bo=humans.some(h=>h.boost>0);const fv=bo?58:46;if(Math.abs(cam.fov-fv)>.05){cam.fov+=(fv-cam.fov)*Math.min(1,4*dt);cam.updateProjectionMatrix()}const hs=cam.userData.hs||humans,two=hs.length>1;let cx=hs[0].x,cz=hs[0].z,cy=hs[0].elev||0,h,k=cam.aspect<1?1.3:1;
  if(two){const q=hs[1];cx=(cx+q.x)/2;cz=(cz+q.z)/2;cy=(cy+(q.elev||0))/2;let bi=0,bd=1e9;for(let i=0;i<RN;i+=2){const s=RS[i],d=(s.x-cx)**2+(s.z-cz)**2;if(d<bd){bd=d;bi=i}}const s=RS[(bi+10)%RN];h=Math.atan2(s.tx,s.tz);k*=clamp(1+Math.hypot(hs[0].x-q.x,hs[0].z-q.z)/22,1,2.6)}
  else{const p=hs[0];h=p.spd<-.5?camH??p.rot:p.rot}
  if(camMode===1)k*=1.7;
@@ -1578,7 +1584,7 @@ const SONGS=[
 const midiOf=n=>{const m=n.match(/^([A-G])(#|b)?(\d)$/);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
 const nf=n=>440*2**((midiOf(n)-69)/12);
 SONGS.forEach(sg=>{sg.toks=sg.mel.join(' ').split(/\s+/);sg.syl={};sg.mel.forEach((ph,pi)=>{const w=sg.lyr[pi].replace(/[,!.]/g,'').split(/\s+/);let k=0;ph.split(/\s+/).forEach((t,j)=>{if(t!=='-'&&t!=='.')sg.syl[pi*16+j]=w[k++]||'la'})});const ms=sg.toks.filter(t=>t!=='-'&&t!=='.').map(midiOf);sg.lo=Math.min(...ms);sg.hi=Math.max(...ms)});
-let musicOn=true,sayUntil=0;const MU={timer:null,list:[],li:0,step:0,next:0,gain:null};
+let musicOn=false,sayUntil=0;const MU={timer:null,list:[],li:0,step:0,next:0,gain:null};
 const viVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang))}catch(e){return null}};
 function mv(f,t,d,type,vol){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol*.8,t+Math.max(.03,d-.06));g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(MU.gain);o.start(t);o.stop(t+d+.05)}
 function voiceNote(f,t,d,vol){const a=AC,o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.985,t);o.frequency.linearRampToValueAtTime(f,t+.06);const vb=a.createOscillator(),vg=a.createGain();vb.frequency.value=5.6;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.014,t+Math.min(.3,d));vb.connect(vg).connect(o.frequency);
@@ -1729,6 +1735,13 @@ function workerUpdate(w,dt,t){const g=w.g,ud=g.userData;
 
 /* ---------- loop ---------- */
 let last=performance.now(),T=0;
+const NETCAM=()=>S.mode==='2p'&&NET.role==='host'&&humans&&humans.length>1&&state!=='menu';
+function camStep(cam,i,aspect,dt){cam.aspect=aspect;cam.updateProjectionMatrix();let t,o;
+  if(state==='menu'){const a=T*.08;t=new V3(menuC.x,1.5,menuC.z);o=new V3(Math.sin(a)*24,11,Math.cos(a)*24)}
+  else if(winZone){celeA+=dt*.25/(NETCAM()?2:1);const zp=winZone.grp.position;const H=STR[SITES[S.site].kind].h;t=new V3(zp.x,H*.45,zp.z-(SITES[S.site].river?5:0));o=new V3(Math.sin(celeA)*(13+H*.6),6+H*.5,Math.cos(celeA)*(13+H*.6))}
+  else if(/^(count|race|rfin|drive)$/.test(state)){let sv=camH;if(NETCAM()){cam.userData.hs=[humans[i]];camH=cam.userData.ch===undefined?null:cam.userData.ch}else cam.userData.hs=null;const rc=raceCam(cam,dt);if(NETCAM()){cam.userData.ch=camH;camH=sv}t=rc.t;o=rc.o}
+  else{let k=cam.aspect<1?1.45:1,p=(NETCAM()?humans[i]:humans[0])||players[0],cx=p.x,cz=p.z;if(humans.length>1&&!NETCAM()){const q=humans[1];cx=(p.x+q.x)/2;cz=(p.z+q.z)/2;const sx=Math.abs(p.x-q.x)/Math.max(.6,cam.aspect),sz=Math.abs(p.z-q.z);k*=clamp(1+Math.max(sx,sz*1.2)/20,1,2.8)}t=new V3(cx,p.elev||0,cz-1.5);o=new V3(0,15*k,15*k)}
+  const tp=t.clone().add(o),f=(snap||(camMode===2&&humans.length<2&&/^(count|race|rfin|drive)$/.test(state)))?1:1-Math.exp(-3*dt);cam.position.lerp(tp,f);cam.userData.look.lerp(t,f);cam.lookAt(cam.userData.look);}
 function frame(now){requestAnimationFrame(frame);if(NET.gv){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(state==='menu')try{vpFrame(dt)}catch(e){};
  beaconM.emissiveIntensity=Math.sin(T*9)>0?2.2:.2;glowM.opacity=Math.sin(T*9)>0?.9:.05;waterT.offset.x=T*.01;waterT.offset.y=T*.03;
  for(const c of clouds){c.position.x+=dt*.8;if(c.position.x>110)c.position.x=-110}
@@ -1762,12 +1775,9 @@ function frame(now){requestAnimationFrame(frame);if(NET.gv){last=now;return}cons
  if(state!=='menu'){players.forEach(p=>engineTick(p,dt));ambTick(dt)}
  // cameras
  const vs=views(),H=innerHeight;renderer.setScissorTest(true);
- vs.forEach((r,i)=>{const cam=cams[i];cam.aspect=r.w/r.h;cam.updateProjectionMatrix();let t,o;
-  if(state==='menu'){const a=T*.08;t=new V3(menuC.x,1.5,menuC.z);o=new V3(Math.sin(a)*24,11,Math.cos(a)*24)}
-  else if(winZone){celeA+=dt*.25/vs.length;const zp=winZone.grp.position;const H=STR[SITES[S.site].kind].h;t=new V3(zp.x,H*.45,zp.z-(SITES[S.site].river?5:0));o=new V3(Math.sin(celeA)*(13+H*.6),6+H*.5,Math.cos(celeA)*(13+H*.6))}
-  else if(/^(count|race|rfin|drive)$/.test(state)){const rc=raceCam(cam,dt);t=rc.t;o=rc.o}
-  else{let k=cam.aspect<1?1.45:1,p=humans[0]||players[0],cx=p.x,cz=p.z;if(humans.length>1){const q=humans[1];cx=(p.x+q.x)/2;cz=(p.z+q.z)/2;const sx=Math.abs(p.x-q.x)/Math.max(.6,cam.aspect),sz=Math.abs(p.z-q.z);k*=clamp(1+Math.max(sx,sz*1.2)/20,1,2.8)}t=new V3(cx,p.elev||0,cz-1.5);o=new V3(0,15*k,15*k)}
-  const tp=t.clone().add(o),f=(snap||(camMode===2&&humans.length<2&&/^(count|race|rfin|drive)$/.test(state)))?1:1-Math.exp(-3*dt);cam.position.lerp(tp,f);cam.userData.look.lerp(t,f);cam.lookAt(cam.userData.look);
+ if(S.mode==='2p'&&NET.role==='host'&&NET.conn&&NET.conn.open&&NET.gcan){NET.gf=(NET.gf||0)+1;if(NET.gf%2===0){const pr=renderer.getPixelRatio(),W=Math.min(innerWidth,1024),Hh=Math.min(innerHeight,Math.floor(W*9/16)),gw=Math.floor(W*pr),gh=Math.floor(Hh*pr),gc=NET.gcan;if(gc.width!==gw||gc.height!==gh){gc.width=gw;gc.height=gh}
+  camStep(cams[1],1,W/Hh,dt*2);renderer.setScissorTest(true);renderer.setViewport(0,0,W,Hh);renderer.setScissor(0,0,W,Hh);renderer.render(scene,cams[1]);const cv_=renderer.domElement;NET.gctx.drawImage(cv_,0,cv_.height-gh,gw,gh,0,0,gw,gh)}}
+ vs.forEach((r,i)=>{const cam=cams[i];camStep(cam,i,r.w/r.h,dt);
   const y=H-r.y-r.h;if(PP.on&&vs.length===1){renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(PP.w!==r.w||PP.h!==r.h||PP.cam!==cam)ppSetup(cam,r.w,r.h);PP.comp.render(dt)}else{renderer.setViewport(r.x,y,r.w,r.h);renderer.setScissor(r.x,y,r.w,r.h);renderer.render(scene,cam)}});ppFps(dt);
  {const L=cams[0].userData.look;sun.position.set(L.x+18,L.y+32,L.z+14);sun.target.position.copy(L);const c0=cams[0].position;tmpV.set(18,32,14).normalize().multiplyScalar(240).add(c0);sunGlow.position.copy(tmpV);sunCore.position.copy(tmpV)}
  snap=false;
@@ -1816,11 +1826,11 @@ async function netHost(tries=0){try{await netLib()}catch(e){netMsg('Online play 
  pr.on('error',e=>{if(e.type==='unavailable-id'&&tries<4)netHost(tries+1);else if(NET.role==='host')netMsg('Online problem ('+e.type+'). Try again.')});
  pr.on('connection',c=>{if(NET.conn&&NET.conn.open){c.on('open',()=>c.close());return}NET.conn=c;
   c.on('open',()=>{S.mode='2p';renderMenu();netMsg('Friend joined room '+NET.code+'! Your friend drives Red. Pick trucks and start.');say('Your friend joined! Your friend drives the red truck.',true);sfx.pick();netCall();netSend()});
-  c.on('data',netData);c.on('close',()=>{NET.conn=null;try{NET.call&&NET.call.close()}catch(e){}NET.call=null;netRelease();if(S.mode==='2p'){S.mode='ai';if(state==='menu')renderMenu()}if(NET.role==='host')netMsg('Your friend left. Room code: '+NET.code)})})}
-function netCall(){const tr=[...renderer.domElement.captureStream(30).getVideoTracks()],a=ac();
+  c.on('data',netData);c.on('close',()=>{NET.conn=null;try{NET.call&&NET.call.close()}catch(e){}NET.call=null;netRelease();if(S.mode==='2p'){S.mode='net';if(state==='menu')renderMenu()}if(NET.role==='host')netMsg('Your friend left. Room code: '+NET.code)})})}
+function netCall(){if(!NET.gcan){NET.gcan=document.createElement('canvas');NET.gcan.width=640;NET.gcan.height=360;NET.gctx=NET.gcan.getContext('2d')}const tr=[...NET.gcan.captureStream(30).getVideoTracks()],a=ac();
  if(a&&a.createMediaStreamDestination){if(!NET.dest){NET.dest=a.createMediaStreamDestination();OUT(a).connect(NET.dest)}tr.push(...NET.dest.stream.getAudioTracks())}
  NET.call=NET.peer.call(NET.conn.peer,new MediaStream(tr))}
-function netSend(){if(NET.role==='host'&&NET.conn&&NET.conn.open)NET.conn.send({t:'st',s:state==='menu'?'menu':'play',ok:VEH.map((v,i)=>i).filter(i=>!(S.game==='build'&&VEH[i].road)),v:S.v[1],c:S.c[1]})}
+function netSend(){if(NET.role==='host'&&NET.conn&&NET.conn.open)NET.conn.send({t:'st',hud:(()=>{try{const t=document.querySelectorAll('.pv')[1].querySelector('.tag');return t?t.innerText.trim().slice(0,90):''}catch(e){return ''}})(),s:state==='menu'?'menu':'play',ok:VEH.map((v,i)=>i).filter(i=>!(S.game==='build'&&VEH[i].road)),v:S.v[1],c:S.c[1]})}
 setInterval(netSend,1000);
 const NETK={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight',Space:'Enter',NumpadEnter:'Enter',ShiftLeft:'ShiftRight'};
 function netData(d){if(d&&d.t==='pick'&&state==='menu'&&S.mode==='2p'){const v=+d.v,c=+d.c;if(VEH[v]&&!(S.game==='build'&&VEH[v].road))S.v[1]=v;if(BODY[c]&&c!==S.c[1]){S.c[1]=c;vThumbs(1)}renderMenu();return}if(!d||d.t!=='k')return;const code=NETK[d.c]||d.c;if(!/^(Arrow(Up|Down|Left|Right)|Enter|ShiftRight)$/.test(code))return;
@@ -1831,7 +1841,7 @@ async function netJoin(){const code=($('#netCode').value||'').replace(/\D/g,'');
  const pr=new Peer(undefined,netOpts());NET.peer=pr;
  pr.on('open',()=>{const c=pr.connect('happytrucks-'+code,{reliable:true});NET.conn=c;
   c.on('open',()=>{netMsg('Joined room '+code+'!');guestShow(true);say('You joined! You drive the red truck.',true)});
-  c.on('data',d=>{if(d&&d.t==='st'){$('#gWait').classList.toggle('hidden',d.s!=='menu');if(d.s==='menu')gPick(d)}});
+  c.on('data',d=>{if(d&&d.t==='st'){$('#gWait').classList.toggle('hidden',d.s!=='menu');const gh=$('#gHud');gh.textContent=d.hud||'';gh.classList.toggle('hidden',d.s==='menu'||!d.hud);if(d.s==='menu')gPick(d)}});
   c.on('close',()=>{if(NET.role==='guest'){guestShow(false);netMsg('The room closed.')}})});
  pr.on('call',call=>{NET.call=call;call.answer();call.on('stream',st=>{const v=$('#gVid');v.srcObject=st;v.play().catch(()=>$('#gTap').classList.remove('hidden'))})});
  pr.on('error',e=>{if(NET.role==='guest')netMsg(e.type==='peer-unavailable'?'No room with code '+code+'. Check the numbers.':'Online problem ('+e.type+'). Try again.')})}
@@ -1854,7 +1864,7 @@ $('#gExit').addEventListener('click',()=>{netClose();netMsg('You left the room.'
 function renderMenu(){
  [0,1].forEach(pi=>{if(S.game==='build'&&VEH[S.v[pi]].road)S.v[pi]=pi;$('#vg'+pi).classList.toggle('many',S.game!=='build');$('#vg'+pi).innerHTML=VEH.map((v,i)=>(S.game==='build'&&v.road)?'':`<button class="opt" data-p="${pi}" data-v="${i}" aria-pressed="${S.v[pi]===i}"><img alt="" src="${thumbs[pi][i]}">${v.name}<span class="st">${stat('Fast',v.fast)}${stat('Carry',v.load)}${stat('Reach',v.far)}</span></button>`).join('')});
  $('#dfg').innerHTML=S.mode==='ai'?'Robot buddy: '+['Easy','Normal','Hard'].map((n,k)=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${['🐢','🚗','🚀'][k]} ${n}</button>`).join(''):'';$('#lvg').innerHTML=(S.game==='race'?[1,2,3]:[1,2,3,4,5]).map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'★'.repeat(k)}</span>Level ${k}: ${LVN[k]}<small>${['','Small build, quick to finish','A bigger build','The biggest build','A huge build','A giant build'][k]}</small></button>`).join('');{const lmT=!!S.lmTab;$('#sg').innerHTML=`<div class="stabs"><button data-lmtab="0" aria-pressed="${!lmT}">🏗️ Building sites</button><button data-lmtab="1" aria-pressed="${lmT}">🏙️ Saigon landmarks</button></div>`+SITES.map((s,i)=>(!!s.lm!==lmT)?'':`<button class="opt" data-site="${i}" aria-pressed="${S.site===i}"><img alt="" src="${sthumbs[i]}">${s.name}<small>${s.desc}</small></button>`).join('')}
- document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===(S.mode==='2p'?'net':S.mode)));$('#netrow').classList.toggle('hidden',!(S.mode==='net'||S.mode==='2p'));
  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===S.style));
  $('#p2box').classList.toggle('hidden',S.mode!=='2p');$('#styleBox').classList.toggle('hidden',S.mode==='solo');[0,1].forEach(pi=>{$('#sw'+pi).innerHTML='<span>Color:</span>'+BODY.map((b,i)=>`<button data-p="${pi}" data-col="${i}" aria-pressed="${S.c[pi]===i}" aria-label="${b.n}" title="${b.n}" style="--k:${hex(b.c)}"></button>`).join('')});$('#p1h').textContent=S.mode==='2p'?'Blue, pick a truck':'Pick a truck';$('#p2h').lastChild.textContent=S.mode==='2p'?'Red: your friend picks on their device':'Red, pick a truck';$('#p2box').classList.toggle('netlock',S.mode==='2p');try{netSend()}catch(e){}
  const rc=S.game==='race';document.querySelectorAll('[data-game]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.game===S.game));
@@ -1872,7 +1882,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.game){S.game=b.dataset.game;sfx.click();renderMenu();say(S.game==='race'?'Construction truck race!':S.game==='drive'?'Road trip!':'Let’s build!',true)}
  else if(b.dataset.route){S.route=+b.dataset.route;sfx.click();renderMenu();say(ROUTES[S.route].name,true)}
  else if(b.dataset.trk){S.trk=+b.dataset.trk;sfx.click();renderMenu();say(TRACKS[S.trk].name,true)}
- else if(b.dataset.mode){S.mode=b.dataset.mode;sfx.click();renderMenu()}
+ else if(b.dataset.mode){const m=b.dataset.mode;if(S.mode==='2p'&&m==='net'){sfx.click();return}if(m!=='net'&&NET.role)netClose();S.mode=m;sfx.click();renderMenu();if(m==='net')say('Press Host a room. Your friend presses Join.',true)}
  else if(b.dataset.style){S.style=b.dataset.style;sfx.click();renderMenu()}
  else if(b.dataset.col){const pi=+b.dataset.p;S.c[pi]=+b.dataset.col;sfx.click();vThumbs(pi);renderMenu();say(BODY[S.c[pi]].n,true)}
  else if(b.dataset.v){S.v[+b.dataset.p]=+b.dataset.v;sfx.pick();renderMenu();musicStart([+b.dataset.v]);say(VEH[+b.dataset.v].name,true)}
