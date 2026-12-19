@@ -604,9 +604,9 @@ function makeVehicle(vi,tc,body){
   ud.anchor.position.set(0,0,-.1);rk.add(ud.anchor);
  }
  if(v.road){const rg=roadVehicle(v.road,bn,ud);g.add(rg);g.userData.len=rg.userData.len}
- {const M=GLBS['v'+vi];if(M&&M.obj){const bb=new THREE.Box3().setFromObject(g),L=bb.max.z-bb.min.z,keep=new Set([ud.anchor,ud.cable].filter(Boolean));[...g.children].forEach(c=>{if(!keep.has(c))g.remove(c)});const o=M.obj.clone(true),k=L/M.len;o.scale.setScalar(k);o.position.z=(bb.max.z+bb.min.z)/2;const pmat=paint(bn);o.traverse(x=>{if(!x.isMesh)return;const sw=q=>q.userData.paint?pmat:q;x.material=Array.isArray(x.material)?x.material.map(sw):sw(x.material)});g.add(o);ud.wheels=[];ud.spin=[]}}
+ {const M=GLBS['v'+vi];if(M&&M.obj){const bb=new THREE.Box3().setFromObject(g),L=bb.max.z-bb.min.z,keep=new Set([ud.anchor,ud.cable].filter(Boolean));[...g.children].forEach(c=>{if(!keep.has(c))g.remove(c)});const o=M.obj.clone(true),k=L/M.len;o.scale.setScalar(k);o.position.z=(bb.max.z+bb.min.z)/2;const pmat=paint(bn);o.traverse(x=>{if(!x.isMesh)return;const sw=q=>q.userData.paint?pmat:q;x.material=Array.isArray(x.material)?x.material.map(sw):sw(x.material)});g.add(o);ud.model=o;ud.wheels=[];ud.spin=[]}}
  {const ao=new THREE.Mesh(aoG,aoM);ao.scale.set(v.road==='moto'?1.4:vi===5||vi===2||v.road==='bus'||v.road==='fire'?3.4:3,1,v.road?(g.userData.len||4)*1.25:vi===3||vi===14?6:5.2);ao.position.y=.06;ao.renderOrder=-1;g.add(ao);ud.ao=ao}
- const keep=new Set([...ud.wheels,ud.cable,ud.anchor,ud.ao,...(ud.siren||[])].filter(Boolean));bakeGroup(g,keep);
+ const keep=new Set([...ud.wheels,ud.cable,ud.anchor,ud.ao,ud.model,...(ud.siren||[])].filter(Boolean));bakeGroup(g,keep);
  return g;
 }
 
@@ -1246,16 +1246,17 @@ const RVK={
  cyclo(g,b,ud){wheelsRV(g,ud,[[-.55,.55],[.55,.55],[0,-.85]],.35,.15);rbx(1.1,.55,.7,.12,b,0,.75,.55,g);bx(1,.1,.6,0x22252b,0,1.05,.5,g);const hood=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.7,12,1,true,0,PI),mat(0x2a6b4a,.8));hood.material.side=THREE.DoubleSide;hood.rotation.z=PI/2;hood.rotation.y=PI/2;hood.position.set(0,1.15,.35);g.add(hood);bx(.06,.06,1.3,0x3a3e44,0,.7,-.2,g);rider(g,0xf1e6d2,.75,-.7,.2);const hat=cone(.32,.22,0xf1dca0,0,1.62,-.65,g,12);return 2.4}
 };
 /* real 3D models (glTF) replace the hand-built body when loaded */
-const GLBS={police:{url:'assets/models/police-car.json',rot:0},sbus:{url:'assets/models/school-bus.json',rot:Math.PI/2},v4:{url:'assets/models/mixer-truck.json',rot:-Math.PI/2,paint:[/^(\[0038_Orange\]|White|\[Color_A07\])$/]},v0:{url:'assets/models/dump-truck.json',rot:0,bright:1.15,paint:[/D_01/],wheels:[.3,.27]}};
+const GLBS={police:{url:'assets/models/police-car.json',rot:0},sbus:{url:'assets/models/school-bus.json',rot:Math.PI/2},v4:{url:'assets/models/mixer-truck.json',rot:-Math.PI/2,paint:[/^(\[0038_Orange\]|White|\[Color_A07\])$/]},v0:{url:'assets/models/dump-truck.json',rot:0,bright:1.15,paint:[/dump_truck|dumb_truck/],wheels:[.3,.27]}};
 function glbLoad(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();let n=0;for(const k in GLBS){const m=GLBS[k];L.load(m.url,g=>{const o=g.scene;o.rotation.y=m.rot;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
  const w=new THREE.Group();o.position.set(-c.x,-bb.min.y,-c.z);w.add(o);o.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach(q=>{if(q.map)q.map.anisotropy=4;if(q.color&&q.name==='Windows'){q.color.setHex(0x2a4a66);q.metalness=.2;q.roughness=.1}if(m.paint&&m.paint[0].test(q.name||'')){q.map=null;q.userData.paint=1}if(m.bright&&q.color&&!/glass/i.test(q.name||'')){if(q.map)q.color.setRGB(1,1,1);q.color.multiplyScalar(m.bright);q.metalness=0;q.metalnessMap=null;q.roughness=Math.max(q.roughness,.55);if(q.normalScale)q.normalScale.set(.6,.6)}})}});
- if(m.wheels){const [hy,sx]=m.wheels,DK=new THREE.MeshStandardMaterial({color:0x1d1f22,roughness:.85}),v=new THREE.Vector3();o.traverse(x=>{if(!x.isMesh||Array.isArray(x.material)||!x.material.userData.paint)return;const gm=x.geometry,P=gm.attributes.position,I=gm.index?gm.index.array:[...Array(P.count).keys()],A=[],B=[];
-  for(let t=0;t<I.length;t+=3){let cx=0,cy=0;for(let k=0;k<3;k++){v.fromBufferAttribute(P,I[t+k]).applyMatrix4(x.matrixWorld);cx+=v.x/3;cy+=v.y/3}const low=(cy-bb.min.y)/sz.y<hy,side=Math.abs(cx-c.x)/sz.x>sx;(low&&side?B:A).push(I[t],I[t+1],I[t+2])}
-  if(B.length){gm.setIndex([...A,...B]);gm.clearGroups();gm.addGroup(0,A.length,0);gm.addGroup(A.length,B.length,1);x.material=[x.material,DK]}})}
+ if(m.wheels){const [hy,sx]=m.wheels,DK=new THREE.MeshStandardMaterial({color:0x1d1f22,roughness:.85}),v=new THREE.Vector3();o.traverse(x=>{if(!x.isMesh)return;const gm=x.geometry,P=gm.attributes.position,I=gm.index?gm.index.array:[...Array(P.count).keys()],ms=Array.isArray(x.material)?x.material:[x.material],grs=gm.groups.length?gm.groups:[{start:0,count:I.length,materialIndex:0}],dk=ms.length,out=[],ng=[];let any=false;
+  for(const gr of grs){const keep=[],wh=[],mt=ms[gr.materialIndex];for(let t=gr.start;t<gr.start+gr.count;t+=3){let cx=0,cy=0;for(let k=0;k<3;k++){v.fromBufferAttribute(P,I[t+k]).applyMatrix4(x.matrixWorld);cx+=v.x/3;cy+=v.y/3}const w_=mt&&mt.userData.paint&&(cy-bb.min.y)/sz.y<hy&&Math.abs(cx-c.x)/sz.x>sx;(w_?wh:keep).push(I[t],I[t+1],I[t+2])}
+   if(keep.length){ng.push([out.length,keep.length,gr.materialIndex]);for(const q of keep)out.push(q)}if(wh.length){any=true;ng.push([out.length,wh.length,dk]);for(const q of wh)out.push(q)}}
+  if(any){gm.setIndex(out);gm.clearGroups();ng.forEach(a=>gm.addGroup(...a));x.material=[...ms,DK]}})}
  m.obj=w;m.len=sz.z;m.h=sz.y;if(++n>=Object.keys(GLBS).length){try{vThumbs(0);vThumbs(1);if(state==='menu')renderMenu()}catch(e){}}},undefined,()=>{n++})}}
 RVK.sbus=(g,b,ud)=>RVK.bus(g,b,ud);
 function roadVehicle(kind,b,ud){const g=new THREE.Group();const L=RVK[kind](g,b,ud);g.userData.len=L;const M=GLBS[kind];
- if(M&&M.obj){[...g.children].forEach(c=>g.remove(c));if(ud)ud.siren=[];const o=M.obj.clone(true),k=L/M.len;o.scale.setScalar(k);g.add(o)}
+ if(M&&M.obj){[...g.children].forEach(c=>g.remove(c));if(ud)ud.siren=[];const o=M.obj.clone(true),k=L/M.len;o.scale.setScalar(k);g.add(o);if(ud)ud.model=o}
  return g}
 function makeTraffic(kind,c){const g=roadVehicle(kind,c,null);const ao=new THREE.Mesh(aoG,aoM);const L=g.userData.len;ao.scale.set(kind==='moto'||kind==='bike'?1.3:kind==='bus'||kind==='coach'||kind==='truck'?3.4:2.6,1,L*1.3);ao.position.y=.06;ao.renderOrder=-1;g.add(ao);bakeGroup(g,new Set([ao]));return g}
 
