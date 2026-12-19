@@ -127,6 +127,16 @@ h2{font-size:18px;margin:8px 0 5px}.step{padding:0 20px 12px}
 .stabs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.stabs button{border:0;border-radius:999px;padding:7px 16px;font:inherit;font-weight:800;background:#e6ecf3;color:#1d2a44;cursor:pointer}.stabs button[aria-pressed=true]{background:#1d2a44;color:#fff}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}#game,#hud,#guest{touch-action:none}
 @media(max-width:760px){#top{left:8px;right:8px;transform:none;flex-wrap:wrap;justify-content:flex-end;top:calc(env(safe-area-inset-top,0px) + 6px)}#top #home{margin-right:auto}#bars{order:9;flex:1 1 100%;min-width:0;overflow:hidden;font-size:13px}#job{top:auto;bottom:calc(50% + 10px)}}
+/* online 2p: host screen only controls Blue */
+.pv.two.p1 .wheel,.pv.two.p1 .dpad{display:none!important}
+.pv.two.p0 .dpad.ped{left:auto!important;right:12px!important}
+.pv.two .wheel{width:min(150px,32vw)}
+#p2box.netlock .vgrid,#p2box.netlock .sw{pointer-events:none;opacity:.75}
+#gWait{top:50%!important;max-width:94vw;max-height:80vh;overflow:auto;text-align:center;font-size:20px!important;padding:12px 16px!important}
+#gvg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#gvg button{border:3px solid #dde3ee;background:#fff;border-radius:14px;padding:3px;width:86px;font:800 12px system-ui,sans-serif;color:#1d2a44}#gvg button img{width:100%;display:block}#gvg button[aria-pressed=true]{border-color:#ef3b5a;background:#ffe9ee}
+#gsw{display:flex;gap:6px;justify-content:center;margin-top:8px}#gsw button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--k);box-shadow:0 0 0 2px #ccd}#gsw button[aria-pressed=true]{box-shadow:0 0 0 4px #ef3b5a}
+#gWait:not(.hidden)~#gPad{display:none}#gTap{top:12px!important;left:auto!important;right:12px;transform:none!important;font-size:15px!important;padding:9px 14px!important;z-index:2}
+#gvg button{width:74px!important;font-size:11px!important}#gWait .gwt{font-size:17px}
 </style>
 </head>
 <body class="inmenu">
@@ -172,12 +182,8 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
           <svg viewBox="0 0 120 80"><circle cx="38" cy="34" r="20" fill="#2f7cf6"/><circle cx="31" cy="30" r="3" fill="#fff"/><circle cx="45" cy="30" r="3" fill="#fff"/><path d="M30 41q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="66" y="16" width="38" height="36" rx="8" fill="#22b573"/><rect x="83" y="6" width="4" height="10" fill="#22b573"/><circle cx="85" cy="6" r="4" fill="#ffc21a"/><rect x="73" y="26" width="8" height="8" rx="2" fill="#fff"/><rect x="89" y="26" width="8" height="8" rx="2" fill="#fff"/><rect x="76" y="41" width="18" height="4" rx="2" fill="#fff"/></svg>
           1 kid + Robo Buddy<small>The computer drives a truck with you</small>
         </button>
-        <button class="opt" data-mode="2p" aria-pressed="false">
-          <svg viewBox="0 0 120 80"><circle cx="38" cy="34" r="20" fill="#2f7cf6"/><circle cx="31" cy="30" r="3" fill="#fff"/><circle cx="45" cy="30" r="3" fill="#fff"/><path d="M30 41q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="84" cy="34" r="20" fill="#ef3b5a"/><circle cx="77" cy="30" r="3" fill="#fff"/><circle cx="91" cy="30" r="3" fill="#fff"/><path d="M76 41q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-          2 kids together<small>One computer, one shared screen</small>
-        </button>
       </div>
-      <div class="netrow"><span>🌐 Two devices:</span><button id="netH" type="button">Host a room</button><input id="netCode" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Room code"><button id="netJ" type="button">Join</button><span id="netSt"></span></div>
+      <div class="netrow"><span>👫 2 kids, 2 devices (same Wi-Fi):</span><button id="netH" type="button">Host a room</button><input id="netCode" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Room code"><button id="netJ" type="button">Join</button><span id="netSt"></span></div>
       <div id="styleBox"><h2>How do you want to play?</h2>
       <div class="opts">
         <button class="opt" data-style="coop" aria-pressed="true">
@@ -197,7 +203,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
       <div class="vrow"><canvas class="vprev" id="vp0" width="480" height="320" aria-label="Truck preview, drag to turn"></canvas><div class="vgrid" id="vg0" style="--sel:#2f7cf6"></div></div>
       <div class="sw" id="sw0" style="--sel:#2f7cf6"></div>
       <div id="p2box">
-        <h2 style="--c:#ef3b5a"><span class="dot"></span>Red, pick a truck</h2>
+        <h2 style="--c:#ef3b5a" id="p2h"><span class="dot"></span>Red, pick a truck</h2>
         <div class="vrow"><canvas class="vprev" id="vp1" width="480" height="320" aria-label="Truck preview, drag to turn"></canvas><div class="vgrid" id="vg1" style="--sel:#ef3b5a"></div></div>
         <div class="sw" id="sw1" style="--sel:#ef3b5a"></div>
       </div>
@@ -217,7 +223,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </div>
 
 <div id="count" class="hidden"></div>
-<div id="guest" class="hidden"><video id="gVid" autoplay playsinline></video><div id="gWait">Your friend is picking the trucks… 🚚</div><button id="gTap" class="hidden">Tap to start video and sound</button><button id="gExit">✕ Leave room</button>
+<div id="guest" class="hidden"><video id="gVid" autoplay playsinline></video><div id="gWait"><div class="gwt">Pick your truck! Your friend picks the game. 🚚</div><div id="gvg"></div><div id="gsw"></div></div><button id="gTap" class="hidden">Tap to start video and sound</button><button id="gExit">✕ Leave room</button>
 <div id="gPad"><div><button data-gk="ArrowLeft" aria-label="Steer left">◀</button><button data-gk="ArrowRight" aria-label="Steer right">▶</button></div><div><button class="sm" data-gk="ShiftRight">Turbo</button><button class="sm" data-gk="Enter">Beep</button><button data-gk="ArrowDown" aria-label="Brake">▼</button><button data-gk="ArrowUp" aria-label="Go">▲</button></div></div></div>
 <div id="win" class="screen hidden">
   <div class="card">
@@ -936,7 +942,7 @@ function loadSounds(a){if(SBload||!a)return;SBload=true;const LOOP=new Set(['tru
 function sLoop(a,n,rate=1){const b=SB[n];if(!b)return null;const s=a.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const g=a.createGain();g.gain.value=0;s.connect(g).connect(OUT(a));try{s.start(0,Math.random()*b.duration*.9)}catch(e){s.start()}return{s,g}}
 function sOne(n,vol=.5,rate=1){const a=AC;if(!a||muted||!SB[n])return false;const s=a.createBufferSource();s.buffer=SB[n];s.playbackRate.value=rate;const g=a.createGain();g.gain.value=vol;s.connect(g).connect(OUT(a));s.start();return true}
 
-function boostOf(p){if(p.ai||!humans)return 1;const i=humans.indexOf(p);if(i<0)return 1;const on=S.mode==='2p'?keys[i?'ShiftRight':'ShiftLeft']:(keys.ShiftLeft||keys.ShiftRight);p.boost=!!on;return on?1.6:1}
+function boostOf(p){if(p.ai||!humans)return 1;const i=humans.indexOf(p);if(i<0)return 1;const on=S.mode==='2p'&&i?NK.ShiftRight:(keys.ShiftLeft||keys.ShiftRight);p.boost=!!on;return on?1.6:1}
 const SIRK={police:'siren_police',amb:'siren_amb',fire:'siren_fire'};const HOPMAX=()=>S.game==='build'?2.2:2.8;
 function hornFor(p){const r=p.v.road,a=ac();if(!a||muted)return;
  if(SIRK[r]&&SB[SIRK[r]]){p.sirT=Math.min((p.sirT>0?p.sirT:0)+3.5,12);return}
@@ -1618,8 +1624,8 @@ function spawnRes(){const s=SITES[S.site],W=wantedItems(),item=W[Math.floor(Math
  const g=new THREE.Group();g.position.set(x,0,z);const it=pileMesh(item);it.rotation.y=rnd(0,6);g.add(it);const rg=new THREE.Mesh(new THREE.RingGeometry(1.05,1.3,32),ringMat);rg.rotation.x=-PI/2;rg.position.y=.07;g.add(rg);world.add(g);popIn(g);res.push({g,it,rg,x,z,item,ph:Math.random()*6});return}}
 
 const PRAISE=['Well done!','Awesome!','Super!','Nice!','Keep going!'];
-function humanInput(i){let x=0,z=0;const sets=S.mode==='2p'?[i?['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']:['KeyW','KeyS','KeyA','KeyD']]:[['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],['KeyW','KeyS','KeyA','KeyD']];
- for(const[u,d,l,r]of sets){if(keys[u])z-=1;if(keys[d])z+=1;if(keys[l])x-=1;if(keys[r])x+=1}const t=touch[i];if(t.u)z-=1;if(t.d)z+=1;if(t.l)x-=1;if(t.r)x+=1;if(t.sx)x+=t.sx;return{x:clamp(x,-1,1),z:clamp(z,-1,1),car:touchUI&&t.sx!==undefined}}
+function humanInput(i){let x=0,z=0;const K=S.mode==='2p'&&i?NK:keys,sets=S.mode==='2p'&&i?[['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']]:[['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],['KeyW','KeyS','KeyA','KeyD']];
+ for(const[u,d,l,r]of sets){if(K[u])z-=1;if(K[d])z+=1;if(K[l])x-=1;if(K[r])x+=1}const t=touch[i];if(t.u)z-=1;if(t.d)z+=1;if(t.l)x-=1;if(t.r)x+=1;if(t.sx)x+=t.sx;return{x:clamp(x,-1,1),z:clamp(z,-1,1),car:touchUI&&t.sx!==undefined}}
 function aiInput(p,dt){const z=p.zone;let tx,tz;
  const kd=SITES[S.site].kind,st=STR[kd].stages,si=stageIdx(kd,Math.min(z.goal-1,z.count+z.incoming));let end=0;for(let i=0;i<=si;i++)end+=st[i].n;
  const goHome=p.cargo>=p.v.cap||(p.cargo>0&&(z.count+z.incoming+p.cargo>=end||!res.length));
@@ -1802,7 +1808,7 @@ function netLib(){return new Promise((ok,no)=>{if(window.Peer)return ok();const 
 function netOpts(){const q=new URLSearchParams(location.search),h=q.get('peerhost')||window.__PH;return h?{host:h,port:+(q.get('peerport')||9000),path:'/',secure:false,debug:0}:{debug:0}}
 function netMsg(t){$('#netSt').textContent=t}
 function netClose(){try{NET.call&&NET.call.close()}catch(e){}try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=NET.conn=NET.call=null;NET.role=null;guestShow(false)}
-function netRelease(){['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','Enter'].forEach(k=>keys[k]=false)}
+const NK={};function netRelease(){for(const k in NK)NK[k]=false}
 async function netHost(tries=0){try{await netLib()}catch(e){netMsg('Online play could not load. Check the internet.');return}
  netClose();NET.role='host';NET.code=String(1000+Math.floor(Math.random()*9000));netMsg('Making a room…');
  const pr=new Peer('happytrucks-'+NET.code,netOpts());NET.peer=pr;
@@ -1810,26 +1816,31 @@ async function netHost(tries=0){try{await netLib()}catch(e){netMsg('Online play 
  pr.on('error',e=>{if(e.type==='unavailable-id'&&tries<4)netHost(tries+1);else if(NET.role==='host')netMsg('Online problem ('+e.type+'). Try again.')});
  pr.on('connection',c=>{if(NET.conn&&NET.conn.open){c.on('open',()=>c.close());return}NET.conn=c;
   c.on('open',()=>{S.mode='2p';renderMenu();netMsg('Friend joined room '+NET.code+'! Your friend drives Red. Pick trucks and start.');say('Your friend joined! Your friend drives the red truck.',true);sfx.pick();netCall();netSend()});
-  c.on('data',netData);c.on('close',()=>{NET.conn=null;try{NET.call&&NET.call.close()}catch(e){}NET.call=null;netRelease();if(NET.role==='host')netMsg('Your friend left. Room code: '+NET.code)})})}
+  c.on('data',netData);c.on('close',()=>{NET.conn=null;try{NET.call&&NET.call.close()}catch(e){}NET.call=null;netRelease();if(S.mode==='2p'){S.mode='ai';if(state==='menu')renderMenu()}if(NET.role==='host')netMsg('Your friend left. Room code: '+NET.code)})})}
 function netCall(){const tr=[...renderer.domElement.captureStream(30).getVideoTracks()],a=ac();
  if(a&&a.createMediaStreamDestination){if(!NET.dest){NET.dest=a.createMediaStreamDestination();OUT(a).connect(NET.dest)}tr.push(...NET.dest.stream.getAudioTracks())}
  NET.call=NET.peer.call(NET.conn.peer,new MediaStream(tr))}
-function netSend(){if(NET.role==='host'&&NET.conn&&NET.conn.open)NET.conn.send({t:'st',s:state==='menu'?'menu':'play'})}
+function netSend(){if(NET.role==='host'&&NET.conn&&NET.conn.open)NET.conn.send({t:'st',s:state==='menu'?'menu':'play',ok:VEH.map((v,i)=>i).filter(i=>!(S.game==='build'&&VEH[i].road)),v:S.v[1],c:S.c[1]})}
 setInterval(netSend,1000);
 const NETK={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight',Space:'Enter',NumpadEnter:'Enter',ShiftLeft:'ShiftRight'};
-function netData(d){if(!d||d.t!=='k')return;const code=NETK[d.c]||d.c;if(!/^(Arrow(Up|Down|Left|Right)|Enter|ShiftRight)$/.test(code))return;
- if(!d.d){keys[code]=false;return}dispatchEvent(new KeyboardEvent('keydown',{code,repeat:!!d.r}))}
+function netData(d){if(d&&d.t==='pick'&&state==='menu'&&S.mode==='2p'){const v=+d.v,c=+d.c;if(VEH[v]&&!(S.game==='build'&&VEH[v].road))S.v[1]=v;if(BODY[c]&&c!==S.c[1]){S.c[1]=c;vThumbs(1)}renderMenu();return}if(!d||d.t!=='k')return;const code=NETK[d.c]||d.c;if(!/^(Arrow(Up|Down|Left|Right)|Enter|ShiftRight)$/.test(code))return;
+ if(!d.d){NK[code]=false;return}if(!/^(play|explore|count|race|rfin|drive)$/.test(state))return;if(code==='Enter'){const p=humans&&humans[1];if(d.r){if(p)p.hopV=Math.min(p.hopV+1.2,7.5)}else horn(1);return}NK[code]=true}
 async function netJoin(){const code=($('#netCode').value||'').replace(/\D/g,'');if(code.length!==4){netMsg('Type the 4 numbers of the room code.');return}
  try{await netLib()}catch(e){netMsg('Online play could not load. Check the internet.');return}
  netClose();NET.role='guest';NET.code=code;netMsg('Joining room '+code+'…');
  const pr=new Peer(undefined,netOpts());NET.peer=pr;
  pr.on('open',()=>{const c=pr.connect('happytrucks-'+code,{reliable:true});NET.conn=c;
   c.on('open',()=>{netMsg('Joined room '+code+'!');guestShow(true);say('You joined! You drive the red truck.',true)});
-  c.on('data',d=>{if(d&&d.t==='st')$('#gWait').classList.toggle('hidden',d.s!=='menu')});
+  c.on('data',d=>{if(d&&d.t==='st'){$('#gWait').classList.toggle('hidden',d.s!=='menu');if(d.s==='menu')gPick(d)}});
   c.on('close',()=>{if(NET.role==='guest'){guestShow(false);netMsg('The room closed.')}})});
  pr.on('call',call=>{NET.call=call;call.answer();call.on('stream',st=>{const v=$('#gVid');v.srcObject=st;v.play().catch(()=>$('#gTap').classList.remove('hidden'))})});
  pr.on('error',e=>{if(NET.role==='guest')netMsg(e.type==='peer-unavailable'?'No room with code '+code+'. Check the numbers.':'Online problem ('+e.type+'). Try again.')})}
 function guestShow(on){NET.gv=on;$('#guest').classList.toggle('hidden',!on);if(on){musicStop();engineStop();$('#menu').classList.add('hidden')}else{const v=$('#gVid');if(v.srcObject){v.srcObject=null}if(state==='menu')$('#menu').classList.remove('hidden')}}
+const GP={k:''};function gPick(d){const ok=d.ok||[];if(GP.c!==d.c){GP.c=d.c;S.c[1]=d.c;vThumbs(1)}const key=ok.join(',')+'|'+d.v+'|'+d.c;if(key===GP.k)return;GP.k=key;
+ $('#gvg').innerHTML=ok.map(i=>`<button data-gv="${i}" aria-pressed="${d.v===i}"><img alt="" src="${thumbs[1][i]}">${VEH[i].name}</button>`).join('');
+ $('#gsw').innerHTML=BODY.map((b,i)=>`<button data-gc="${i}" aria-pressed="${d.c===i}" aria-label="${b.n}" style="--k:${hex(b.c)}"></button>`).join('');GP.v=d.v}
+document.addEventListener('click',e=>{if(NET.role!=='guest')return;const b=e.target.closest('[data-gv],[data-gc]');if(!b||!NET.conn||!NET.conn.open)return;const v=b.dataset.gv!==undefined?+b.dataset.gv:GP.v,c=b.dataset.gc!==undefined?+b.dataset.gc:GP.c;
+ try{sfx.click()}catch(_){}if(b.dataset.gv!==undefined)say(VEH[v].name,true);NET.conn.send({t:'pick',v,c})});
 function gSend(c,d,r){if(NET.role==='guest'&&NET.conn&&NET.conn.open)NET.conn.send({t:'k',c,d:d?1:0,r:r?1:0})}
 addEventListener('keydown',e=>{if(!NET.gv)return;if(/^Arrow|^Space$|^Enter$|^Key[WASD]$|^Shift/.test(e.code)){e.preventDefault();gSend(e.code,1,e.repeat)}},true);
 addEventListener('keyup',e=>{if(NET.gv)gSend(e.code,0)},true);
@@ -1845,14 +1856,14 @@ function renderMenu(){
  $('#dfg').innerHTML=S.mode==='ai'?'Robot buddy: '+['Easy','Normal','Hard'].map((n,k)=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${['🐢','🚗','🚀'][k]} ${n}</button>`).join(''):'';$('#lvg').innerHTML=(S.game==='race'?[1,2,3]:[1,2,3,4,5]).map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'★'.repeat(k)}</span>Level ${k}: ${LVN[k]}<small>${['','Small build, quick to finish','A bigger build','The biggest build','A huge build','A giant build'][k]}</small></button>`).join('');{const lmT=!!S.lmTab;$('#sg').innerHTML=`<div class="stabs"><button data-lmtab="0" aria-pressed="${!lmT}">🏗️ Building sites</button><button data-lmtab="1" aria-pressed="${lmT}">🏙️ Saigon landmarks</button></div>`+SITES.map((s,i)=>(!!s.lm!==lmT)?'':`<button class="opt" data-site="${i}" aria-pressed="${S.site===i}"><img alt="" src="${sthumbs[i]}">${s.name}<small>${s.desc}</small></button>`).join('')}
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===S.style));
- $('#p2box').classList.toggle('hidden',S.mode!=='2p');$('#styleBox').classList.toggle('hidden',S.mode==='solo');[0,1].forEach(pi=>{$('#sw'+pi).innerHTML='<span>Color:</span>'+BODY.map((b,i)=>`<button data-p="${pi}" data-col="${i}" aria-pressed="${S.c[pi]===i}" aria-label="${b.n}" title="${b.n}" style="--k:${hex(b.c)}"></button>`).join('')});$('#p1h').textContent=S.mode==='2p'?'Blue, pick a truck':'Pick a truck';
+ $('#p2box').classList.toggle('hidden',S.mode!=='2p');$('#styleBox').classList.toggle('hidden',S.mode==='solo');[0,1].forEach(pi=>{$('#sw'+pi).innerHTML='<span>Color:</span>'+BODY.map((b,i)=>`<button data-p="${pi}" data-col="${i}" aria-pressed="${S.c[pi]===i}" aria-label="${b.n}" title="${b.n}" style="--k:${hex(b.c)}"></button>`).join('')});$('#p1h').textContent=S.mode==='2p'?'Blue, pick a truck':'Pick a truck';$('#p2h').lastChild.textContent=S.mode==='2p'?'Red: your friend picks on their device':'Red, pick a truck';$('#p2box').classList.toggle('netlock',S.mode==='2p');try{netSend()}catch(e){}
  const rc=S.game==='race';document.querySelectorAll('[data-game]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.game===S.game));
  $('#vp2').classList.toggle('hidden',S.game!=='build');const dv=S.game==='drive';$('#h3b').classList.toggle('hidden',dv);$('#lvg').classList.toggle('hidden',dv);
  if(dv){$('#sg').innerHTML=ROUTES.map((t,i)=>`<button class="opt" data-route="${i}" aria-pressed="${(S.route||0)===i}"><img alt="" src="${dThumb(i)}">${t.name}<small>${t.desc}</small></button>`).join('')}
  if(rc){$('#sg').innerHTML=TRACKS.map((t,i)=>`<button class="opt" data-trk="${i}" aria-pressed="${S.trk===i}"><img alt="" src="${tThumb(i)}">${t.name}<small>${t.desc}</small></button>`).join('');$('#lvg').innerHTML=[1,2,3].map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'🏁'.repeat(k)}</span>${k} ${k>1?'laps':'lap'}<small>${['','Short race','Medium race','Long race'][k]}</small></button>`).join('')}
  $('#h3a').textContent=dv?'Pick a road trip':rc?'Pick a race track':'What do you want to build?';$('#h3b').textContent=rc?'Number of laps':'Level';$('#go3').textContent=dv?'See the road ▶':rc?'Pick a track ▶':'Pick a site ▶';
  if(rc||dv)$('#styleBox').classList.add('hidden');
- $('#keys').textContent=(rc||dv)?(touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'Blue: W go, A D steer, S brake. Red: ↑ go, ← → steer, ↓ phanh.':'Keys ↑ to go, ← → to steer, ↓ to brake or reverse.'):touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'Blue: W A S D to drive, Left Shift turbo, Space horn. Red: arrow keys, Right Shift turbo, Enter horn.':'Drive with the arrow keys (or W A S D). Hold Shift for turbo. Press Space to honk and jump.';
+ $('#keys').textContent=(rc||dv)?(touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'You drive Blue: ↑ go, ← → steer, ↓ brake. Your friend drives Red on the other device.':'Keys ↑ to go, ← → to steer, ↓ to brake or reverse.'):touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'You drive Blue with the arrow keys or W A S D. Your friend drives Red on the other device.':'Drive with the arrow keys (or W A S D). Hold Shift for turbo. Press Space to honk and jump.';
 }
 function step(n){['st1','st2','st3'].forEach((id,i)=>$('#'+id).classList.toggle('hidden',i+1!==n));renderMenu();$('.card').scrollTop=0;
  say(n===1?'What do you want to play?':n===2?'Pick a truck!':S.game==='drive'?'Which road trip do you want?':S.game==='race'?'Pick a race track!':'What do you want to build?')}
@@ -1881,8 +1892,8 @@ document.addEventListener('pointerdown',e=>{const t=tp(e);if(!t)return;e.prevent
 const up=e=>{const t=tp(e);if(!t||t.d==='h')return;touch[t.p][t.d]=false;t.b.classList.remove('on')};
 ['pointerup','pointercancel','pointerout'].forEach(ev=>document.addEventListener(ev,up));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.dpad'))e.preventDefault()});
-addEventListener('keydown',e=>{if(!/^(play|explore|count|race|rfin|drive)$/.test(state))return;if(/^Arrow|^Space$|^Enter$/.test(e.code))e.preventDefault();if(e.repeat){if(e.code==='Space'||e.code==='Enter'){const p=humans[S.mode==='2p'&&e.code==='Enter'?1:0];if(p)p.hopV=Math.min(p.hopV+1.2,7.5)}return}keys[e.code]=true;
- if(e.code==='Space')horn(0);if(e.code==='Enter'||e.code==='NumpadEnter')horn(S.mode==='2p'?1:0)});
+addEventListener('keydown',e=>{if(!/^(play|explore|count|race|rfin|drive)$/.test(state))return;if(/^Arrow|^Space$|^Enter$/.test(e.code))e.preventDefault();if(e.repeat){if(e.code==='Space'||e.code==='Enter'){const p=humans[0];if(p)p.hopV=Math.min(p.hopV+1.2,7.5)}return}keys[e.code]=true;
+ if(e.code==='Space')horn(0);if(e.code==='Enter'||e.code==='NumpadEnter')horn(0)});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touch[0]={};touch[1]={}});
 addEventListener('resize',layout);
