@@ -116,6 +116,8 @@ h2{font-size:18px;margin:8px 0 5px}.step{padding:0 20px 12px}
 #win .card{width:min(290px,90vw)}#win .stars{font-size:26px}#win h1{font-size:20px}#win #wm{font-size:13px}#win .btn{font-size:14px;min-height:38px;padding:2px 12px}#win .hint{font-size:12px}
 .dpad{width:min(160px,34vw)}
 
+.vrow{display:flex;gap:10px;align-items:stretch}.vrow .vgrid{flex:1;min-width:0}.vprev{flex:none;width:min(240px,30vw);height:auto;aspect-ratio:3/2;align-self:center;border-radius:16px;background:linear-gradient(#bfe6ff,#f3f8fc 70%,#d9c3a3);box-shadow:inset 0 -6px 0 rgba(0,0,0,.06);cursor:grab;touch-action:none}
+@media(max-width:600px){.vrow{flex-direction:column}.vprev{width:100%;max-width:320px;align-self:center}}
 </style>
 </head>
 <body class="inmenu">
@@ -181,11 +183,11 @@ h2{font-size:18px;margin:8px 0 5px}.step{padding:0 20px 12px}
 
     <section class="step hidden" id="st2">
       <h2 style="--c:#2f7cf6"><span class="dot"></span><span id="p1h">Pick a truck</span></h2>
-      <div class="vgrid" id="vg0" style="--sel:#2f7cf6"></div>
+      <div class="vrow"><canvas class="vprev" id="vp0" width="480" height="320" aria-label="Truck preview, drag to turn"></canvas><div class="vgrid" id="vg0" style="--sel:#2f7cf6"></div></div>
       <div class="sw" id="sw0" style="--sel:#2f7cf6"></div>
       <div id="p2box">
         <h2 style="--c:#ef3b5a"><span class="dot"></span>Red, pick a truck</h2>
-        <div class="vgrid" id="vg1" style="--sel:#ef3b5a"></div>
+        <div class="vrow"><canvas class="vprev" id="vp1" width="480" height="320" aria-label="Truck preview, drag to turn"></canvas><div class="vgrid" id="vg1" style="--sel:#ef3b5a"></div></div>
         <div class="sw" id="sw1" style="--sel:#ef3b5a"></div>
       </div>
       <div class="nav"><button class="btn ghost" data-go="1">◀ Back</button><button class="btn" data-go="3" id="go3">Pick a site ▶</button></div>
@@ -705,6 +707,7 @@ function loadSounds(a){if(SBload||!a)return;SBload=true;const LOOP=new Set(['tru
 function sLoop(a,n,rate=1){const b=SB[n];if(!b)return null;const s=a.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const g=a.createGain();g.gain.value=0;s.connect(g).connect(OUT(a));try{s.start(0,Math.random()*b.duration*.9)}catch(e){s.start()}return{s,g}}
 function sOne(n,vol=.5,rate=1){const a=AC;if(!a||muted||!SB[n])return false;const s=a.createBufferSource();s.buffer=SB[n];s.playbackRate.value=rate;const g=a.createGain();g.gain.value=vol;s.connect(g).connect(OUT(a));s.start();return true}
 
+function boostOf(p){if(p.ai||!humans)return 1;const i=humans.indexOf(p);if(i<0)return 1;const on=S.mode==='2p'?keys[i?'ShiftRight':'ShiftLeft']:(keys.ShiftLeft||keys.ShiftRight);p.boost=!!on;return on?1.6:1}
 const SIRK={police:'siren_police',amb:'siren_amb',fire:'siren_fire'};const HOPMAX=()=>S.game==='build'?2.2:2.8;
 function hornFor(p){const r=p.v.road,a=ac();if(!a||muted)return;
  if(SIRK[r]&&SB[SIRK[r]]){p.sirT=Math.min((p.sirT>0?p.sirT:0)+3.5,12);return}
@@ -867,7 +870,7 @@ function startRace(){
   const p={i,vi:d.v,team:d.team,v:VEH[d.v],obj,ai:!!d.ai,x:s.x+s.nx*lat,z:s.z+s.nz*lat,rot:Math.atan2(s.tx,s.tz),spd:0,ps:0,acc:0,turn:0,cargo:0,load:[],act:null,jig:0,hop:0,hopV:0,mul:1,wait:0,exT:0,ri:si,lap:-1,half:true,fin:0,metric:-10,lane:lat,boost:0,aiF:rnd(.9,.99),off:0,elev:0};
   if(!p.ai){const rg=new THREE.Mesh(new THREE.RingGeometry(2,2.35,36),new THREE.MeshBasicMaterial({color:TEAM[d.team].c,transparent:true,opacity:.7,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.12;obj.add(rg)}players.push(p)});
  humans=players.filter(p=>!p.ai);const two=S.mode==='2p';
- $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name}<span class="need">Race ${lv()} ${lv()>1?'laps':'lap'}</span><small>${touchUI?'▲ go · turn the wheel · ▼ brake, reverse':two?(i?'Keys ↑ go · ← → steer · ↓ brake · Horn: Enter':'W go · A D steer · S brake · Horn: Space'):'Keys ↑ go · ← → steer · ↓ brake, reverse · Horn: Space'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
+ $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name}<span class="need">Race ${lv()} ${lv()>1?'laps':'lap'}</span><small>${touchUI?'▲ go · turn the wheel · ▼ brake, reverse':two?(i?'Keys ↑ go · ← → steer · ↓ brake · Horn: Enter':'W go · A D steer · S brake · Shift turbo · Space horn + jump'):'Keys ↑ go · ← → steer · ↓ brake, reverse · Shift turbo · Space horn + jump'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
  document.querySelectorAll('.pv').forEach((el,i)=>{if(touchUI)el.classList.add('wh');humans[i].toastEl=el.querySelector('.toast')});touch[0]={};touch[1]={};
  layout();updRaceBars();snap=true;camH=null;if(humans.length>1&&camMode===2)camMode=0;$('#camb').classList.remove('hidden');engineStart();ambStart();mmSetup(null);spdSetup();
  const cd=$('#count');say('Ready! Three, two, one, go!',true);
@@ -875,7 +878,7 @@ function startRace(){
   if(i===3){state='race';musicStart([...new Set(humans.map(p=>p.vi))]);cdT.push(setTimeout(()=>cd.classList.add('hidden'),900))}},800+i*1000)));
 }
 function updRaceBars(){const rk=raceRank();$('#bars').innerHTML=humans.map(p=>`<div class="bar" style="--c:${TEAM[p.team].css}"><b>${TEAM[p.team].name}</b><em>Place ${rk.indexOf(p)+1}/${players.length}</em><em>Lap ${clamp(p.lap+1,1,lv())}/${lv()}</em>${p.fin?'<em>Finished!</em>':''}</div>`).join('')}
-function raceDrive(p,inp,dt){const th=-inp.z,st=inp.x,max=p.v.speed*p.mul,r0=p.rot;
+function raceDrive(p,inp,dt){const th=-inp.z,st=inp.x,max=p.v.speed*p.mul*boostOf(p),r0=p.rot;
  if(th>.1)p.spd+=(max-p.spd)*Math.min(1,1.6*dt);
  else if(th<-.1){if(p.spd>.6)p.spd=Math.max(0,p.spd-22*dt);else p.spd+=(-max*.4-p.spd)*Math.min(1,2.5*dt)}
  else p.spd+=(0-p.spd)*Math.min(1,1.8*dt);
@@ -1214,7 +1217,7 @@ function startDrive(){
   const p={i,vi:d.v,team:d.team,v:VEH[d.v],obj,ai:!!d.ai,x:s.x+s.nx*lat,z:s.z+s.nz*lat,rot:Math.atan2(s.tx,s.tz),spd:0,ps:0,acc:0,turn:0,cargo:0,load:[],act:null,jig:0,hop:0,hopV:0,mul:1,wait:0,exT:0,ri:si,lap:0,half:false,fin:0,metric:si,lane:2.1,boost:0,aiF:1,off:0,elev:0,stars:0,zn:null};
   if(!p.ai){const rg=new THREE.Mesh(new THREE.RingGeometry(2,2.35,36),new THREE.MeshBasicMaterial({color:TEAM[d.team].c,transparent:true,opacity:.7,depthWrite:false}));rg.rotation.x=-PI/2;rg.position.y=.12;obj.add(rg)}players.push(p)});
  humans=players.filter(p=>!p.ai);const two=S.mode==='2p';
- $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name}<span class="need">Collect stars on the road</span><small>${touchUI?'▲ go · turn the wheel · ▼ brake, reverse':two?(i?'Keys ↑ go · ← → steer · ↓ brake · Horn: Enter':'W go · A D steer · S brake · Horn: Space'):'Keys ↑ go · ← → steer · ↓ brake, reverse · Horn: Space'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
+ $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name}<span class="need">Collect stars on the road</span><small>${touchUI?'▲ go · turn the wheel · ▼ brake, reverse':two?(i?'Keys ↑ go · ← → steer · ↓ brake · Horn: Enter':'W go · A D steer · S brake · Shift turbo · Space horn + jump'):'Keys ↑ go · ← → steer · ↓ brake, reverse · Shift turbo · Space horn + jump'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
  document.querySelectorAll('.pv').forEach((el,i)=>{if(touchUI)el.classList.add('wh');humans[i].toastEl=el.querySelector('.toast')});touch[0]={};touch[1]={};
  state='drive';layout();snap=true;camH=null;if(humans.length>1&&camMode===2)camMode=0;$('#camb').classList.remove('hidden');engineStart();ambStart();musicStart([...new Set(humans.map(p=>p.vi))]);updDriveBars();mmSetup(ZCOL);spdSetup();
  players.forEach(p=>{const bd=p.obj.userData.bed;if(bd&&!ROUTES[curRoute].cargo)for(let k=0;k<4;k++){const c=bx(.8,.62,.8,0xc8935a,(k%2-.5)*.84,.5,(k>>1)*.86-.4,bd);c.material=tmat('wood')}if(bd&&ROUTES[curRoute].cargo)for(let k=0;k<3;k++){const l=cy(.3,.3,3,tmat('wood'),(k-1)*.62,.55,0,bd,10);l.rotation.x=PI/2;const l2=cy(.3,.3,3,tmat('wood'),(k-.5)*.62,1.05,0,bd,10);l2.rotation.x=PI/2;if(k==2)l2.visible=false}});
@@ -1356,7 +1359,7 @@ function startGame(){
   players.push(p)});
  humans=players.filter(p=>!p.ai);
  const two=S.mode==='2p';
- $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name} <span class="cells"></span><span class="need"></span><small>${touchUI?'Turn the wheel, press ▲ to go':two?(i?'Drive: arrow keys · Horn: Enter':'Drive: W A S D · Horn: Space'):'Drive: arrow keys · Horn: Space'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
+ $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name} <span class="cells"></span><span class="need"></span><small>${touchUI?'Turn the wheel, press ▲ to go':two?(i?'Drive: arrow keys · Horn: Enter':'Drive: W A S D · Shift turbo · Space horn + jump'):'Drive: arrow keys · Shift turbo · Space horn + jump'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
  document.querySelectorAll('.pv').forEach((el,i)=>{if(touchUI)el.classList.add('wh');humans[i].toastEl=el.querySelector('.toast');humans[i].cg=el.querySelector('.tag .cells');humans[i].needEl=el.querySelector('.tag .need')});
  players.forEach(setCargo);touch[0]={};touch[1]={};
  layout();updBars();musicStart([...new Set(humans.map(p=>p.vi))]);const want=wantRes();for(let i=0;i<want;i++)spawnRes();snap=true;engineStart();ambStart();
@@ -1380,7 +1383,7 @@ function aiInput(p,dt){const z=p.zone;let tx,tz;
  let ix=dx/d,iz=dz/d;for(const o of obstacles){const ox=p.x-o.x,oz=p.z-o.z,od=Math.hypot(ox,oz);if(od<o.r+3.2&&od>.01){ix+=ox/od*1.3;iz+=oz/od*1.3;ix+=-oz/od*.6;iz+=ox/od*.6}}
  const L=Math.hypot(ix,iz)||1;return{x:ix/L,z:iz/L}}
 function aiWander(p,dt){p.wt=(p.wt||0)-dt;if(p.wt<=0||Math.hypot(p.wx-p.x,p.wz-p.z)<2){p.wt=4+Math.random()*4;p.wx=rnd(-B+3,B-3);p.wz=rnd(zmin+3,B-3)}const dx=p.wx-p.x,dz=p.wz-p.z,d=Math.hypot(dx,dz)||1;return{x:dx/d,z:dz/d}}
-function drive(p,inp,dt){const L=Math.hypot(inp.x,inp.z),max=p.v.speed*p.mul,r0=p.rot;
+function drive(p,inp,dt){const L=Math.hypot(inp.x,inp.z),max=p.v.speed*p.mul*boostOf(p),r0=p.rot;
  if(inp.car){const th=-inp.z,st=inp.x;if(th>.1)p.spd+=(max-p.spd)*Math.min(1,2.2*dt);else if(th<-.1){if(p.spd>.6)p.spd=Math.max(0,p.spd-22*dt);else p.spd+=(-max*.45-p.spd)*Math.min(1,2.5*dt)}else p.spd+=(0-p.spd)*Math.min(1,3*dt);
   const sf=Math.abs(p.spd)<.3?.6:Math.min(1,Math.abs(p.spd)/3+.3)*Math.sign(p.spd);p.rot-=st*2.6*sf*dt}
  else if(L>.1){const tr=Math.atan2(inp.x,inp.z),d=angDiff(tr,p.rot);p.rot+=clamp(d,-4.5*dt,4.5*dt);const al=Math.max(0,Math.cos(d));p.spd+=(max*(.3+.7*al)-p.spd)*Math.min(1,3*dt)}else p.spd+=(0-p.spd)*Math.min(1,5*dt);
@@ -1474,7 +1477,7 @@ function workerUpdate(w,dt,t){const g=w.g,ud=g.userData;
 
 /* ---------- loop ---------- */
 let last=performance.now(),T=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(state==='menu')try{vpFrame(dt)}catch(e){};
  beaconM.emissiveIntensity=Math.sin(T*9)>0?2.2:.2;glowM.opacity=Math.sin(T*9)>0?.9:.05;waterT.offset.x=T*.01;waterT.offset.y=T*.03;
  for(const c of clouds){c.position.x+=dt*.8;if(c.position.x>110)c.position.x=-110}
  for(const c of cranes){c.top.rotation.y=c.ph+Math.sin(T*.12+c.ph)*1.3;const tx=6+Math.sin(T*.2+c.ph)*2.5;c.tr.position.x=tx;const L=4+Math.sin(T*.25+c.ph)*2;c.cb.scale.y=L;c.cb.position.y=-L/2;c.hk.position.y=-L-.2}
@@ -1530,6 +1533,18 @@ function vThumbs(t){const tr=thumbR();TS.background=null;VEH.forEach((v,i)=>{con
 
 /* ---------- menu ---------- */
 const stat=(l,n)=>`<span class="srow"><span>${l}</span><span class="dots">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</span></span>`;
+
+/* live 3D preview of the picked vehicle */
+const VP={rot:[.6,.6],drag:null,key:['',''],obj:[null,null],t:0};
+function vpFrame(dt){const st2=$('#st2');if(!st2||st2.classList.contains('hidden'))return;const tr=thumbR();
+ [0,1].forEach(i=>{const c=$('#vp'+i);if(!c||!c.offsetParent)return;const vi=S.v[i],k=vi+'|'+S.c[i];if(VP.key[i]!==k){if(VP.obj[i])VP.obj[i].userData.dead=1;VP.obj[i]=makeVehicle(vi,TEAM[i].c,BODY[S.c[i]].c);VP.key[i]=k}
+  if(VP.drag===null||VP.drag.i!==i)VP.rot[i]+=dt*.6;const o=VP.obj[i];o.rotation.y=VP.rot[i];TS.add(o);const v=VEH[vi],L=v.road?o.userData.len||4:4.6,kk=Math.max(.6,L/4.6);
+  TC.aspect=1.5;TC.updateProjectionMatrix();TC.position.set(4.9*kk,2.7*kk,4.9*kk);TC.lookAt(0,v.road==='moto'?.7:1.1*Math.min(1.3,kk),0);TS.environment=HDRENV||null;TS.background=null;
+  if(tr.getSize(new THREE.Vector2()).x!==480)tr.setSize(480,320);tr.render(TS,TC);TS.remove(o);const x=c.getContext('2d');x.clearRect(0,0,480,320);x.drawImage(tr.domElement,0,0,480,320)});
+ TC.aspect=4/3;TC.updateProjectionMatrix();if(TR&&TR.getSize(new THREE.Vector2()).x!==320)TR.setSize(320,240)}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.vprev');if(!c)return;VP.drag={i:+c.id.slice(2),x:e.clientX,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{const d=VP.drag;if(!d||d.id!==e.pointerId)return;VP.rot[d.i]+=(e.clientX-d.x)*.012;d.x=e.clientX});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(VP.drag&&VP.drag.id===e.pointerId)VP.drag=null}));
 function renderMenu(){
  [0,1].forEach(pi=>{if(S.game==='build'&&VEH[S.v[pi]].road)S.v[pi]=pi;$('#vg'+pi).classList.toggle('many',S.game!=='build');$('#vg'+pi).innerHTML=VEH.map((v,i)=>(S.game==='build'&&v.road)?'':`<button class="opt" data-p="${pi}" data-v="${i}" aria-pressed="${S.v[pi]===i}"><img alt="" src="${thumbs[pi][i]}">${v.name}<span class="st">${stat('Fast',v.fast)}${stat('Carry',v.load)}${stat('Reach',v.far)}</span></button>`).join('')});
  $('#lvg').innerHTML=[1,2,3].map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'★'.repeat(k)}</span>Level ${k}: ${LVN[k]}<small>${['','Small build, quick to finish','A bigger build','The biggest build'][k]}</small></button>`).join('');$('#sg').innerHTML=SITES.map((s,i)=>`<button class="opt" data-site="${i}" aria-pressed="${S.site===i}"><img alt="" src="${sthumbs[i]}">${s.name}<small>${s.desc}</small></button>`).join('');
@@ -1542,7 +1557,7 @@ function renderMenu(){
  if(rc){$('#sg').innerHTML=TRACKS.map((t,i)=>`<button class="opt" data-trk="${i}" aria-pressed="${S.trk===i}"><img alt="" src="${tThumb(i)}">${t.name}<small>${t.desc}</small></button>`).join('');$('#lvg').innerHTML=[1,2,3].map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'🏁'.repeat(k)}</span>${k} ${k>1?'laps':'lap'}<small>${['','Short race','Medium race','Long race'][k]}</small></button>`).join('')}
  $('#h3a').textContent=dv?'Pick a road trip':rc?'Pick a race track':'What do you want to build?';$('#h3b').textContent=rc?'Number of laps':'Level';$('#go3').textContent=dv?'See the road ▶':rc?'Pick a track ▶':'Pick a site ▶';
  if(rc||dv)$('#styleBox').classList.add('hidden');
- $('#keys').textContent=(rc||dv)?(touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'Blue: W go, A D steer, S brake. Red: ↑ go, ← → steer, ↓ phanh.':'Keys ↑ to go, ← → to steer, ↓ to brake or reverse.'):touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'Blue drives with W A S D, horn Space. Red drives with the arrow keys, horn Enter.':'Drive with the arrow keys (or W A S D). Press Space to honk.';
+ $('#keys').textContent=(rc||dv)?(touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'Blue: W go, A D steer, S brake. Red: ↑ go, ← → steer, ↓ phanh.':'Keys ↑ to go, ← → to steer, ↓ to brake or reverse.'):touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'Blue: W A S D to drive, Left Shift turbo, Space horn. Red: arrow keys, Right Shift turbo, Enter horn.':'Drive with the arrow keys (or W A S D). Hold Shift for turbo. Press Space to honk and jump.';
 }
 function step(n){['st1','st2','st3'].forEach((id,i)=>$('#'+id).classList.toggle('hidden',i+1!==n));renderMenu();$('.card').scrollTop=0;
  say(n===1?'What do you want to play?':n===2?'Pick a truck!':S.game==='drive'?'Which road trip do you want?':S.game==='race'?'Pick a race track!':'What do you want to build?')}
@@ -1568,7 +1583,7 @@ document.addEventListener('pointerdown',e=>{const t=tp(e);if(!t)return;e.prevent
 const up=e=>{const t=tp(e);if(!t||t.d==='h')return;touch[t.p][t.d]=false;t.b.classList.remove('on')};
 ['pointerup','pointercancel','pointerout'].forEach(ev=>document.addEventListener(ev,up));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.dpad'))e.preventDefault()});
-addEventListener('keydown',e=>{if(!/^(play|explore|count|race|rfin|drive)$/.test(state))return;if(/^Arrow|^Space$|^Enter$/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;
+addEventListener('keydown',e=>{if(!/^(play|explore|count|race|rfin|drive)$/.test(state))return;if(/^Arrow|^Space$|^Enter$/.test(e.code))e.preventDefault();if(e.repeat){if(e.code==='Space'||e.code==='Enter'){const p=humans[S.mode==='2p'&&e.code==='Enter'?1:0];if(p)p.hopV=Math.min(p.hopV+1.2,7.5)}return}keys[e.code]=true;
  if(e.code==='Space')horn(0);if(e.code==='Enter'||e.code==='NumpadEnter')horn(S.mode==='2p'?1:0)});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touch[0]={};touch[1]={}});
