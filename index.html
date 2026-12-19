@@ -604,6 +604,7 @@ function makeVehicle(vi,tc,body){
   ud.anchor.position.set(0,0,-.1);rk.add(ud.anchor);
  }
  if(v.road){const rg=roadVehicle(v.road,bn,ud);g.add(rg);g.userData.len=rg.userData.len}
+ {const M=GLBS['v'+vi];if(M&&M.obj){const bb=new THREE.Box3().setFromObject(g),L=bb.max.z-bb.min.z,keep=new Set([ud.anchor,ud.cable].filter(Boolean));[...g.children].forEach(c=>{if(!keep.has(c))g.remove(c)});const o=M.obj.clone(true),k=L/M.len;o.scale.setScalar(k);o.position.z=(bb.max.z+bb.min.z)/2;g.add(o);ud.wheels=[];ud.spin=[]}}
  {const ao=new THREE.Mesh(aoG,aoM);ao.scale.set(v.road==='moto'?1.4:vi===5||vi===2||v.road==='bus'||v.road==='fire'?3.4:3,1,v.road?(g.userData.len||4)*1.25:vi===3||vi===14?6:5.2);ao.position.y=.06;ao.renderOrder=-1;g.add(ao);ud.ao=ao}
  const keep=new Set([...ud.wheels,ud.cable,ud.anchor,ud.ao,...(ud.siren||[])].filter(Boolean));bakeGroup(g,keep);
  return g;
@@ -1245,9 +1246,9 @@ const RVK={
  cyclo(g,b,ud){wheelsRV(g,ud,[[-.55,.55],[.55,.55],[0,-.85]],.35,.15);rbx(1.1,.55,.7,.12,b,0,.75,.55,g);bx(1,.1,.6,0x22252b,0,1.05,.5,g);const hood=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.7,12,1,true,0,PI),mat(0x2a6b4a,.8));hood.material.side=THREE.DoubleSide;hood.rotation.z=PI/2;hood.rotation.y=PI/2;hood.position.set(0,1.15,.35);g.add(hood);bx(.06,.06,1.3,0x3a3e44,0,.7,-.2,g);rider(g,0xf1e6d2,.75,-.7,.2);const hat=cone(.32,.22,0xf1dca0,0,1.62,-.65,g,12);return 2.4}
 };
 /* real 3D models (glTF) replace the hand-built body when loaded */
-const GLBS={police:{url:'assets/models/police-car.json',rot:0},sbus:{url:'assets/models/school-bus.json',rot:Math.PI/2}};
+const GLBS={police:{url:'assets/models/police-car.json',rot:0},sbus:{url:'assets/models/school-bus.json',rot:Math.PI/2},v4:{url:'assets/models/mixer-truck.json',rot:-Math.PI/2},v0:{url:'assets/models/dump-truck.json',rot:0,bright:1.15,paint:[/D_01|B_01/,0xffc21a]}};
 function glbLoad(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();let n=0;for(const k in GLBS){const m=GLBS[k];L.load(m.url,g=>{const o=g.scene;o.rotation.y=m.rot;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
- const w=new THREE.Group();o.position.set(-c.x,-bb.min.y,-c.z);w.add(o);o.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach(q=>{if(q.map)q.map.anisotropy=4;if(q.color&&q.name==='Windows'){q.color.setHex(0x2a4a66);q.metalness=.2;q.roughness=.1}})}});
+ const w=new THREE.Group();o.position.set(-c.x,-bb.min.y,-c.z);w.add(o);o.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach(q=>{if(q.map)q.map.anisotropy=4;if(q.color&&q.name==='Windows'){q.color.setHex(0x2a4a66);q.metalness=.2;q.roughness=.1}if(m.paint&&m.paint[0].test(q.name||'')){q.map=null;q.color.setHex(m.paint[1])}if(m.bright&&q.color&&!/glass/i.test(q.name||'')){if(q.map)q.color.setRGB(1,1,1);q.color.multiplyScalar(m.bright);q.metalness=0;q.metalnessMap=null;q.roughness=Math.max(q.roughness,.55);if(q.normalScale)q.normalScale.set(.6,.6)}})}});
  m.obj=w;m.len=sz.z;m.h=sz.y;if(++n>=Object.keys(GLBS).length){try{vThumbs(0);vThumbs(1);if(state==='menu')renderMenu()}catch(e){}}},undefined,()=>{n++})}}
 RVK.sbus=(g,b,ud)=>RVK.bus(g,b,ud);
 function roadVehicle(kind,b,ud){const g=new THREE.Group();const L=RVK[kind](g,b,ud);g.userData.len=L;const M=GLBS[kind];

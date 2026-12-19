@@ -12,3 +12,5 @@ PeerJS 1.5.4 (assets/peerjs.min.js): MIT License, https://github.com/peers/peerj
 - school-bus (.json glTF): "School Bus" by Quaternius (quaternius.com), CC0 1.0 public domain.
 - police-car (.json glTF): "Police Car" by arunangshubanerjee on Pixabay (pixabay.com/3d-models/...-2064/), Pixabay Content License (free to use, no attribution required).
 - Loader: three.js r128 GLTFLoader (MIT).
+- mixer-truck (.json glTF): "Concrete Mixer Truck" by doty_aecom on Sketchfab, CC BY 4.0 (https://sketchfab.com/3d-models/8d1d88a5955f4e7da13562bb7bec146f). Converted to glTF.
+- dump-truck (.json glTF): "Dump Truck" by ElectroNick on Sketchfab, CC BY 4.0 (https://sketchfab.com/3d-models/781c616da8f44982a59cb3fc3fa67f98). Converted from FBX to glTF, textures reduced, cab recolored.
