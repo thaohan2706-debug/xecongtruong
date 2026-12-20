@@ -148,6 +148,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 @media (max-height:520px),(max-width:520px){#spd{display:none!important}#mm{left:auto!important;right:10px!important;top:64px!important;width:86px!important;height:86px!important}}
 #menu .card{overflow:hidden;position:relative}#menu .cardin{transform-origin:0 0}
 @media (orientation:landscape) and (max-height:600px){.vgrid.many{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important}#sg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}}
+#ver{position:absolute;right:8px;bottom:6px;font:700 12px/1 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:10px;z-index:5;pointer-events:none}
 </style>
 </head>
 <body class="inmenu">
@@ -167,7 +168,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </div>
 
 <div id="lyric"></div>
-<div id="menu" class="screen">
+<div id="menu" class="screen"><div id="ver">v42</div>
   <div class="card"><div class="cardin">
     <div class="stripe"></div>
     <div class="mh">
@@ -335,7 +336,7 @@ const sndIcon=()=>{$('#snd').innerHTML=muted?'<svg width="28" height="28" viewBo
 /* ---------- renderer ---------- */
 function setupR(r){r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95}
 const renderer=new THREE.WebGLRenderer({antialias:true});setupR(renderer);
-const LOWP=matchMedia('(pointer:coarse)').matches;renderer.setPixelRatio(Math.min(devicePixelRatio,LOWP?1.5:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const LOWP=matchMedia('(pointer:coarse)').matches;const AQ={t:0,n:0,f:0,max:Math.min(devicePixelRatio,1.5)};renderer.setPixelRatio(Math.min(devicePixelRatio,LOWP?1.5:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('#game').appendChild(renderer.domElement);
 const ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 
@@ -1289,7 +1290,7 @@ const RVK={
  cyclo(g,b,ud){wheelsRV(g,ud,[[-.55,.55],[.55,.55],[0,-.85]],.35,.15);rbx(1.1,.55,.7,.12,b,0,.75,.55,g);bx(1,.1,.6,0x22252b,0,1.05,.5,g);const hood=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.7,12,1,true,0,PI),mat(0x2a6b4a,.8));hood.material.side=THREE.DoubleSide;hood.rotation.z=PI/2;hood.rotation.y=PI/2;hood.position.set(0,1.15,.35);g.add(hood);bx(.06,.06,1.3,0x3a3e44,0,.7,-.2,g);rider(g,0xf1e6d2,.75,-.7,.2);const hat=cone(.32,.22,0xf1dca0,0,1.62,-.65,g,12);return 2.4}
 };
 /* real 3D models (glTF) replace the hand-built body when loaded */
-const GLBS={police:{url:'assets/models/police-car.json',rot:0,lamp:.4},sbus:{url:'assets/models/school-bus.json',rot:Math.PI/2,lamp:.17},v4:{url:'assets/models/mixer-truck.json',rot:-Math.PI/2,lamp:.16,paint:[/^(\[0038_Orange\]|White|\[Color_A07\])$/]},v0:{url:'assets/models/dump-truck.json',rot:0,lamp:.2,bright:1.15,paint:[/dump_truck|dumb_truck/],wheels:[.3,.27]}};
+const GLBS={police:{url:'assets/models/police-car.json',rot:0,lamp:.4},sbus:{url:'assets/models/school-bus.json',rot:Math.PI/2,lamp:.17},v4:{url:'assets/models/mixer-truck-lite.json',rot:-Math.PI/2,lamp:.16,paint:[/^(\[0038_Orange\]|White|\[Color_A07\])$/]},v0:{url:'assets/models/dump-truck-lite.json',rot:0,lamp:.2,bright:1.15,paint:[/dump_truck|dumb_truck/],wheels:[.3,.27]}};
 function glbLoad(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();let n=0;for(const k in GLBS){const m=GLBS[k];L.load(m.url,g=>{const o=g.scene;o.rotation.y=m.rot;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
  const w=new THREE.Group();o.position.set(-c.x,-bb.min.y,-c.z);w.add(o);o.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach(q=>{if(q.map)q.map.anisotropy=4;if(q.color&&q.name==='Windows'){q.color.setHex(0x2a4a66);q.metalness=.2;q.roughness=.1}if(m.paint&&m.paint[0].test(q.name||'')){q.map=null;q.userData.paint=1}if(m.bright&&q.color&&!/glass/i.test(q.name||'')){if(q.map)q.color.setRGB(1,1,1);q.color.multiplyScalar(m.bright);q.metalness=0;q.metalnessMap=null;q.roughness=Math.max(q.roughness,.55);if(q.normalScale)q.normalScale.set(.6,.6)}})}});
  if(m.wheels){const [hy,sx]=m.wheels,DK=new THREE.MeshStandardMaterial({color:0x1d1f22,roughness:.85}),v=new THREE.Vector3();o.traverse(x=>{if(!x.isMesh)return;const gm=x.geometry,P=gm.attributes.position,I=gm.index?gm.index.array:[...Array(P.count).keys()],ms=Array.isArray(x.material)?x.material:[x.material],grs=gm.groups.length?gm.groups:[{start:0,count:I.length,materialIndex:0}],dk=ms.length,out=[],ng=[];let any=false;
@@ -1840,6 +1841,8 @@ function frame(now){requestAnimationFrame(frame);if(NET.gv){last=now;return}cons
  if(state==='count'||state==='race'||state==='rfin')raceFrame(dt);
  if(state==='drive')driveFrame(dt);
  if(state!=='menu'){players.forEach(p=>engineTick(p,dt));ambTick(dt)}
+ /* phones: keep it smooth — lower resolution when slow, raise again when smooth; shadows every 2nd frame */
+ if(LOWP){AQ.t+=dt;AQ.n++;if(AQ.t>2){const fps=AQ.n/AQ.t;AQ.t=0;AQ.n=0;const pr=renderer.getPixelRatio();let np=pr;if(fps<42)np=Math.max(1,pr-.15);else if(fps>56)np=Math.min(AQ.max,pr+.1);if(Math.abs(np-pr)>.01)renderer.setPixelRatio(np)}AQ.f++;renderer.shadowMap.autoUpdate=false;if(AQ.f%2===0||state==='menu')renderer.shadowMap.needsUpdate=true}
  // cameras
  const vs=views(),H=innerHeight;renderer.setScissorTest(true);
  if(S.mode==='2p'&&NET.role==='host'&&NET.conn&&NET.conn.open&&NET.gcan){NET.gf=(NET.gf||0)+1;if(NET.gf%2===0){const pr=renderer.getPixelRatio(),W=Math.min(innerWidth,1024),Hh=Math.min(innerHeight,Math.floor(W*9/16)),gw=Math.floor(W*pr),gh=Math.floor(Hh*pr),gc=NET.gcan;if(gc.width!==gw||gc.height!==gh){gc.width=gw;gc.height=gh}
