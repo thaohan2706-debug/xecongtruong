@@ -146,6 +146,8 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 .dpad.ped .h small,.dpad.ped .t small{font-size:12px;font-weight:800;margin-top:2px}.dpad.ped .t{background:#fff4c2!important}.dpad.ped .t.on{background:#ffc21a!important}
 .pv.left .joy{left:auto;right:16px}.pv.wh .tag{bottom:calc(min(170px,42vw) + 30px)}
 @media (max-height:520px),(max-width:520px){#spd{display:none!important}#mm{left:auto!important;right:10px!important;top:64px!important;width:86px!important;height:86px!important}}
+#menu .card{overflow:hidden;position:relative}#menu .cardin{transform-origin:0 0}
+@media (orientation:landscape) and (max-height:600px){.vgrid.many{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important}#sg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}}
 </style>
 </head>
 <body class="inmenu">
@@ -166,7 +168,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 
 <div id="lyric"></div>
 <div id="menu" class="screen">
-  <div class="card">
+  <div class="card"><div class="cardin">
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
@@ -232,7 +234,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
       <p class="keys" id="keys"></p>
       <div class="nav"><button class="btn ghost" data-go="2">◀ Back</button><button class="btn" data-go="play">Start! ▶</button></div>
     </section>
-  </div>
+  </div></div>
 </div>
 
 <div id="count" class="hidden"></div>
@@ -1914,6 +1916,13 @@ $('#netH').addEventListener('click',()=>netHost());$('#netJ').addEventListener('
 $('#netCode').addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='NumpadEnter')netJoin()});
 $('#gTap').addEventListener('click',()=>{$('#gVid').play().catch(()=>{});$('#gTap').classList.add('hidden')});
 $('#gExit').addEventListener('click',()=>{netClose();netMsg('You left the room.')});
+
+/* fit the whole menu on one screen (phone, tablet, computer): scale the card content down instead of scrolling */
+function fitMenu(){const m=$('#menu');if(!m||m.classList.contains('hidden'))return;const card=m.querySelector('.card'),inn=m.querySelector('.cardin');if(!card||!inn)return;
+ const cs=getComputedStyle(m),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-12;let k=+inn.dataset.k||1;
+ for(let it=0;it<4;it++){const h=inn.scrollHeight;let kn=Math.min(1,H/h);if(kn>k)kn=k+(kn-k)*.6;kn=Math.max(.35,Math.floor(kn*100)/100);if(Math.abs(kn-k)<.008)break;k=kn;inn.style.width=(100/k)+'%';inn.style.transform=k<1?`scale(${k})`:'';inn.dataset.k=k}
+ card.style.height=Math.ceil(inn.scrollHeight*k)+'px'}
+setInterval(fitMenu,300);addEventListener('resize',()=>setTimeout(fitMenu,50));document.addEventListener('click',()=>{setTimeout(fitMenu,30);setTimeout(fitMenu,250)},true);
 function renderMenu(){
  [0,1].forEach(pi=>{if(S.game==='build'&&VEH[S.v[pi]].road)S.v[pi]=pi;$('#vg'+pi).classList.toggle('many',S.game!=='build');$('#vg'+pi).innerHTML=VEH.map((v,i)=>(S.game==='build'&&v.road)?'':`<button class="opt" data-p="${pi}" data-v="${i}" aria-pressed="${S.v[pi]===i}"><img alt="" src="${thumbs[pi][i]}">${v.name}<span class="st">${stat('Fast',v.fast)}${stat('Carry',v.load)}${stat('Reach',v.far)}</span></button>`).join('')});
  $('#dfg').innerHTML=S.mode==='ai'?'Robot buddy: '+['Easy','Normal','Hard'].map((n,k)=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${['🐢','🚗','🚀'][k]} ${n}</button>`).join(''):'';$('#lvg').innerHTML=(S.game==='race'?[1,2,3]:[1,2,3,4,5]).map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'★'.repeat(k)}</span>Level ${k}: ${LVN[k]}<small>${['','Small build, quick to finish','A bigger build','The biggest build','A huge build','A giant build'][k]}</small></button>`).join('');{const lmT=!!S.lmTab;$('#sg').innerHTML=`<div class="stabs"><button data-lmtab="0" aria-pressed="${!lmT}">🏗️ Building sites</button><button data-lmtab="1" aria-pressed="${lmT}">🏙️ Saigon landmarks</button></div>`+SITES.map((s,i)=>(!!s.lm!==lmT)?'':`<button class="opt" data-site="${i}" aria-pressed="${S.site===i}"><img alt="" src="${sthumbs[i]}">${s.name}<small>${s.desc}</small></button>`).join('')}
