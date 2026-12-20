@@ -139,6 +139,13 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 #gvg button{width:74px!important;font-size:11px!important}#gWait .gwt{font-size:17px}
 #gHud{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff;border-left:9px solid #ef3b5a;border-radius:14px;padding:6px 14px;font:800 15px system-ui,sans-serif;color:#1d2a44;max-width:60vw;text-align:center;white-space:pre-line}
 #gVid{object-fit:cover!important}
+.joy{position:absolute;bottom:16px;left:16px;width:min(170px,42vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.25));border:4px solid rgba(255,255,255,.85);box-shadow:0 6px 14px rgba(0,0,0,.25);pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;display:grid;place-items:center}
+.joy .knob{width:46%;aspect-ratio:1;border-radius:50%;background:#ffc21a;border:4px solid #fff;box-shadow:0 4px 8px rgba(0,0,0,.3);display:grid;place-items:center;font-size:min(30px,7vw);transition:transform .15s ease-out;pointer-events:none}
+.joy.on .knob{transition:none}
+.dpad.ped .h,.dpad.ped .t{width:min(92px,22vw)!important;height:min(92px,22vw)!important;border-radius:50%!important;font-size:30px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dpad.ped .h small,.dpad.ped .t small{font-size:12px;font-weight:800;margin-top:2px}.dpad.ped .t{background:#fff4c2!important}.dpad.ped .t.on{background:#ffc21a!important}
+.pv.left .joy{left:auto;right:16px}.pv.wh .tag{bottom:calc(min(170px,42vw) + 30px)}
+@media (max-height:520px),(max-width:520px){#spd{display:none!important}#mm{left:auto!important;right:10px!important;top:64px!important;width:86px!important;height:86px!important}}
 </style>
 </head>
 <body class="inmenu">
@@ -952,7 +959,7 @@ function loadSounds(a){if(SBload||!a)return;SBload=true;const LOOP=new Set(['tru
 function sLoop(a,n,rate=1){const b=SB[n];if(!b)return null;const s=a.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const g=a.createGain();g.gain.value=0;s.connect(g).connect(OUT(a));try{s.start(0,Math.random()*b.duration*.9)}catch(e){s.start()}return{s,g}}
 function sOne(n,vol=.5,rate=1){const a=AC;if(!a||muted||!SB[n])return false;const s=a.createBufferSource();s.buffer=SB[n];s.playbackRate.value=rate;const g=a.createGain();g.gain.value=vol;s.connect(g).connect(OUT(a));s.start();return true}
 
-function boostOf(p){if(p.ai||!humans)return 1;const i=humans.indexOf(p);if(i<0)return 1;const on=S.mode==='2p'&&i?NK.ShiftRight:(keys.ShiftLeft||keys.ShiftRight);p.boost=!!on;return on?1.6:1}
+function boostOf(p){if(p.ai||!humans)return 1;const i=humans.indexOf(p);if(i<0)return 1;const on=S.mode==='2p'&&i?NK.ShiftRight:(keys.ShiftLeft||keys.ShiftRight||(touch[i]&&touch[i].t));p.boost=!!on;return on?1.6:1}
 const SIRK={police:'siren_police',amb:'siren_amb',fire:'siren_fire'};const HOPMAX=()=>S.game==='build'?2.2:2.8;
 function hornFor(p){const r=p.v.road,a=ac();if(!a||muted)return;
  if(SIRK[r]&&SB[SIRK[r]]){p.sirT=Math.min((p.sirT>0?p.sirT:0)+3.5,12);return}
@@ -1523,7 +1530,16 @@ const tthumbs=[];const tThumb=i=>tthumbs[i]||(tthumbs[i]=trackThumb(i));
 /* ---------- views & HUD ---------- */
 const touchUI=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 const WHEEL_SVG='<svg viewBox="-50 -50 100 100"><g class="wr"><circle r="44" fill="none" stroke="#2b2f36" stroke-width="11"/><circle r="44" fill="none" stroke="#4a515c" stroke-width="4" stroke-dasharray="6 5"/><path d="M-40 -6 L-12 -4 L-8 8 L8 8 L12 -4 L40 -6 L40 6 L14 10 L6 38 L-6 38 L-14 10 L-40 6Z" fill="#3a4049"/><circle r="15" fill="#2b2f36"/><circle r="9" fill="var(--c)"/><rect x="-4" y="-50" width="8" height="12" rx="3" fill="#ffc83d"/></g></svg>';
-function ctlHTML(i){return touchUI?`<div class="wheel" data-p="${i}" aria-label="Steering wheel">${WHEEL_SVG}</div><div class="dpad ped" data-p="${i}"><button class="u" data-d="u" aria-label="Go">▲</button><button class="h" data-d="h" aria-label="Horn">Beep</button><button class="d" data-d="d" aria-label="Brake">▼</button></div>`:`<div class="dpad" data-p="${i}"><button class="u" data-d="u" aria-label="Go">▲</button><button class="l" data-d="l" aria-label="Left">◀</button><button class="h" data-d="h" aria-label="Horn">Beep</button><button class="r" data-d="r" aria-label="Right">▶</button><button class="d" data-d="d" aria-label="Down">▼</button></div>`}
+function ctlHTML(i){return touchUI?`<div class="joy" data-p="${i}" aria-label="Drag to drive"><div class="knob">🚚</div></div><div class="dpad ped" data-p="${i}"><button class="h" data-d="h" aria-label="Horn">📯<small>Beep</small></button><button class="t" data-d="t" aria-label="Turbo">⚡<small>Turbo</small></button></div>`:`<div class="dpad" data-p="${i}"><button class="u" data-d="u" aria-label="Go">▲</button><button class="l" data-d="l" aria-label="Left">◀</button><button class="h" data-d="h" aria-label="Horn">Beep</button><button class="r" data-d="r" aria-label="Right">▶</button><button class="d" data-d="d" aria-label="Down">▼</button></div>`}
+
+/* one-finger joystick: drag toward where the truck should go */
+const JH={};
+function joySet(j,dx,dy){const k=j.querySelector('.knob');if(k)k.style.transform=`translate(${dx}px,${dy}px)`}
+document.addEventListener('pointerdown',e=>{const j=e.target.closest('.joy');if(!j)return;e.preventDefault();ac();const pi=+j.dataset.p;JH[e.pointerId]={j,pi};j.classList.add('on');try{j.setPointerCapture(e.pointerId)}catch(_){}joyMove(e)},{passive:false});
+function joyMove(e){const h=JH[e.pointerId];if(!h)return;const r=h.j.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const L=Math.hypot(dx,dy),m=Math.min(L,R*.72);if(L>0){dx*=m/L;dy*=m/L}joySet(h.j,dx,dy);const t=touch[h.pi]||(touch[h.pi]={});const dead=R*.12;if(L<dead){t.jx=0;t.jy=0}else{t.jx=dx/(R*.72);t.jy=dy/(R*.72)}t.jon=true}
+document.addEventListener('pointermove',e=>{if(JH[e.pointerId]){e.preventDefault();joyMove(e)}},{passive:false});
+const joyEnd=e=>{const h=JH[e.pointerId];if(!h)return;delete JH[e.pointerId];h.j.classList.remove('on');joySet(h.j,0,0);const t=touch[h.pi];if(t){t.jon=false;t.jx=t.jy=0}};
+document.addEventListener('pointerup',joyEnd);document.addEventListener('pointercancel',joyEnd);
 const WH={};const WMAX=2.1;
 function wAng(w,e){const r=w.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))}
 function wSet(w,a){const g=w.querySelector('svg');if(g)g.style.transform=`rotate(${a}rad)`}
@@ -1633,7 +1649,7 @@ function startGame(){
   players.push(p)});
  humans=players.filter(p=>!p.ai);
  const two=S.mode==='2p';
- $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name} <span class="cells"></span><span class="need"></span><small>${touchUI?'Turn the wheel, press ▲ to go':two?(i?'Drive: arrow keys · Horn: Enter':'Drive: W A S D · Shift turbo · Space horn + jump'):'Drive: arrow keys · Shift turbo · Space horn + jump'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
+ $('#views').innerHTML=humans.map((p,i)=>`<div class="pv" style="--c:${TEAM[p.team].css}"><div class="tag">${TEAM[p.team].name} · ${p.v.name} <span class="cells"></span><span class="need"></span><small>${touchUI?'Drag the yellow button to drive':two?(i?'Drive: arrow keys · Horn: Enter':'Drive: W A S D · Shift turbo · Space horn + jump'):'Drive: arrow keys · Shift turbo · Space horn + jump'}</small></div><div class="toast"></div>${touchUI?`${ctlHTML(i)}`:''}</div>`).join('');
  document.querySelectorAll('.pv').forEach((el,i)=>{if(touchUI)el.classList.add('wh');humans[i].toastEl=el.querySelector('.toast');humans[i].cg=el.querySelector('.tag .cells');humans[i].needEl=el.querySelector('.tag .need')});
  players.forEach(setCargo);touch[0]={};touch[1]={};
  layout();updBars();musicStart([...new Set(humans.map(p=>p.vi))]);const want=wantRes();for(let i=0;i<want;i++)spawnRes();snap=true;engineStart();ambStart();
@@ -1647,7 +1663,7 @@ function spawnRes(){const s=SITES[S.site],W=wantedItems(),item=W[Math.floor(Math
 
 const PRAISE=['Well done!','Awesome!','Super!','Nice!','Keep going!'];
 function humanInput(i){let x=0,z=0;const K=S.mode==='2p'&&i?NK:keys,sets=S.mode==='2p'&&i?[['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']]:[['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],['KeyW','KeyS','KeyA','KeyD']];
- for(const[u,d,l,r]of sets){if(K[u])z-=1;if(K[d])z+=1;if(K[l])x-=1;if(K[r])x+=1}const t=touch[i];if(t.u)z-=1;if(t.d)z+=1;if(t.l)x-=1;if(t.r)x+=1;if(t.sx)x+=t.sx;return{x:clamp(x,-1,1),z:clamp(z,-1,1),car:touchUI&&t.sx!==undefined}}
+ for(const[u,d,l,r]of sets){if(K[u])z-=1;if(K[d])z+=1;if(K[l])x-=1;if(K[r])x+=1}const t=touch[i];if(t.jon){if(/^(count|race|rfin|drive)$/.test(state)){const m=Math.hypot(t.jx,t.jy);if(m<.05)return{x:0,z:0,car:true};return{x:clamp(t.jx*1.25,-1,1),z:t.jy>.55&&Math.abs(t.jx)<.6?1:-1,car:true}}return{x:t.jx,z:t.jy,car:false}}if(t.u)z-=1;if(t.d)z+=1;if(t.l)x-=1;if(t.r)x+=1;if(t.sx)x+=t.sx;return{x:clamp(x,-1,1),z:clamp(z,-1,1),car:touchUI&&t.sx!==undefined}}
 function aiInput(p,dt){const z=p.zone;let tx,tz;
  const kd=SITES[S.site].kind,st=STR[kd].stages,si=stageIdx(kd,Math.min(z.goal-1,z.count+z.incoming));let end=0;for(let i=0;i<=si;i++)end+=st[i].n;
  const goHome=p.cargo>=p.v.cap||(p.cargo>0&&(z.count+z.incoming+p.cargo>=end||!res.length));
@@ -1889,7 +1905,7 @@ function renderMenu(){
  if(rc){$('#sg').innerHTML=TRACKS.map((t,i)=>`<button class="opt" data-trk="${i}" aria-pressed="${S.trk===i}"><img alt="" src="${tThumb(i)}">${t.name}<small>${t.desc}</small></button>`).join('');$('#lvg').innerHTML=[1,2,3].map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'🏁'.repeat(k)}</span>${k} ${k>1?'laps':'lap'}<small>${['','Short race','Medium race','Long race'][k]}</small></button>`).join('')}
  $('#h3a').textContent=dv?'Pick a road trip':rc?'Pick a race track':'What do you want to build?';$('#h3b').textContent=rc?'Number of laps':'Level';$('#go3').textContent=dv?'See the road ▶':rc?'Pick a track ▶':'Pick a site ▶';
  if(rc||dv)$('#styleBox').classList.add('hidden');
- $('#keys').textContent=(rc||dv)?(touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'You drive Blue: ↑ go, ← → steer, ↓ brake. Your friend drives Red on the other device.':'Keys ↑ to go, ← → to steer, ↓ to brake or reverse.'):touchUI?'Turn the wheel to steer. Press ▲ to go, ▼ to brake or reverse.':S.mode==='2p'?'You drive Blue with the arrow keys or W A S D. Your friend drives Red on the other device.':'Drive with the arrow keys (or W A S D). Hold Shift for turbo. Press Space to honk and jump.';
+ $('#keys').textContent=(rc||dv)?(touchUI?'Drag the yellow button the way you want to go. Pull down to back up.':S.mode==='2p'?'You drive Blue: ↑ go, ← → steer, ↓ brake. Your friend drives Red on the other device.':'Keys ↑ to go, ← → to steer, ↓ to brake or reverse.'):touchUI?'Drag the yellow button the way you want to go. Pull down to back up.':S.mode==='2p'?'You drive Blue with the arrow keys or W A S D. Your friend drives Red on the other device.':'Drive with the arrow keys (or W A S D). Hold Shift for turbo. Press Space to honk and jump.';
 }
 function step(n){['st1','st2','st3'].forEach((id,i)=>$('#'+id).classList.toggle('hidden',i+1!==n));renderMenu();$('.card').scrollTop=0;
  say(n===1?'What do you want to play?':n===2?'Pick a truck!':S.game==='drive'?'Which road trip do you want?':S.game==='race'?'Pick a race track!':'What do you want to build?')}
