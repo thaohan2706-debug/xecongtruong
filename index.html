@@ -168,7 +168,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </div>
 
 <div id="lyric"></div>
-<div id="menu" class="screen"><div id="ver">v42</div>
+<div id="menu" class="screen"><div id="ver">v43</div>
   <div class="card"><div class="cardin">
     <div class="stripe"></div>
     <div class="mh">
@@ -1158,7 +1158,7 @@ function raceDrive(p,inp,dt){const th=-inp.z,st=inp.x,max=p.v.speed*p.mul*boostO
  else p.spd+=(0-p.spd)*Math.min(1,1.8*dt);
  const sf=Math.abs(p.spd)<.3?.5:Math.min(1,Math.abs(p.spd)/3+.25)*Math.sign(p.spd);p.rot-=st*2.3*sf*dt;
  p.x+=Math.sin(p.rot)*p.spd*dt;p.z+=Math.cos(p.rot)*p.spd*dt;{const L_=S.game==='drive'?(ROUTES[curRoute].size||360)/2-20:95;p.x=clamp(p.x,-L_,L_);p.z=clamp(p.z,-L_,L_)}
- for(const o of obstacles){const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz),m=o.r+1.3;if(d<m&&d>.001){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m;if(Math.abs(p.spd)>4&&p.vy!==undefined&&!p.bumpT){p.vy+=1.6;p.vr+=(Math.random()-.5)*2;p.bumpT=.4;if(!p.ai)sfx.bonk()}p.spd*=Math.pow(.2,dt)}}if(p.bumpT)p.bumpT=Math.max(0,p.bumpT-dt);
+ solid(p,dt);
  const acc=(p.spd-p.ps)/Math.max(dt,1e-3);p.ps=p.spd;p.acc+=(acc-p.acc)*Math.min(1,6*dt);p.turn+=(angDiff(p.rot,r0)/Math.max(dt,1e-3)-p.turn)*Math.min(1,6*dt);
  p.jig*=Math.exp(-4*dt);p.hopV-=(p.hop>.3?18:30)*dt;p.hop+=p.hopV*dt;if(p.hop>HOPMAX()){p.hop=HOPMAX();p.hopV=Math.min(p.hopV,0)}if(p.hop<=0){p.hop=0;p.hopV=0}}
 let camH=null,camMode=0;
@@ -1554,7 +1554,7 @@ function driveFrame(dt){
   for(const o of DCARS){if(o===c||o.dir!==c.dir||o.cls!==c.cls)continue;const g=((o.ci-c.ci)*c.dir%RN+RN)%RN;if(g>0&&g<(o.len+c.len)+5)blocked=true}
   c.spd+=((blocked?0:c.max)-c.spd)*Math.min(1,(blocked?4:1.2)*dt);c.ci=((c.ci+c.dir*c.spd*dt*2)%RN+RN)%RN;const i0=Math.floor(c.ci),fr=c.ci-i0,a=RS[i0],b=RS[(i0+1)%RN];
   const x=a.x+(b.x-a.x)*fr+a.nx*c.lat,z=a.z+(b.z-a.z)*fr+a.nz*c.lat;c.c.position.set(x,hAt(x,z)+.12,z);c.c.rotation.y=Math.atan2(a.tx*c.dir,a.tz*c.dir);{const h0=humans[0];c.c.visible=!inFerryGap(Math.floor(c.ci)-2*c.dir)&&Math.abs(x-h0.x)+Math.abs(z-h0.z)<230}if(!c.c.visible)continue;
-  for(const p of players){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),rr=c.rad;if(d<rr&&d>.001){p.x=x+dx/d*rr;p.z=z+dz/d*rr;if(!p.ai&&!p.bumpT&&Math.abs(p.spd)>3){p.bumpT=.6;sfx.horn();p.vy=(p.vy||0)+1.2}}}}
+  }
  for(const p of players){vehVisual(p,dt,T);if(p.eng&&AC){const sp=Math.abs(p.spd)/(p.v.speed*1.25),on=!muted;p.eng.l.frequency.setTargetAtTime(7+Math.abs(p.spd)*1.6,AC.currentTime,.1);p.eng.o.frequency.setTargetAtTime(40+sp*50,AC.currentTime,.1);p.eng.o2.frequency.setTargetAtTime(20+sp*25,AC.currentTime,.1);p.eng.g.gain.setTargetAtTime(on?.02+sp*.03:0,AC.currentTime,.1)}}
 }
 const driveTunnel=p=>p&&S.game==='drive'&&zoneAt(p.ri).k==='tunnel'&&p.off<RW;
@@ -1709,12 +1709,20 @@ function aiInput(p,dt){const z=p.zone;let tx,tz;
  let ix=dx/d,iz=dz/d;for(const o of obstacles){const ox=p.x-o.x,oz=p.z-o.z,od=Math.hypot(ox,oz);if(od<o.r+3.2&&od>.01){ix+=ox/od*1.3;iz+=oz/od*1.3;ix+=-oz/od*.6;iz+=ox/od*.6}}
  const L=Math.hypot(ix,iz)||1;return{x:ix/L,z:iz/L}}
 function aiWander(p,dt){p.wt=(p.wt||0)-dt;if(p.wt<=0||Math.hypot(p.wx-p.x,p.wz-p.z)<2){p.wt=4+Math.random()*4;p.wx=rnd(-B+3,B-3);p.wz=rnd(zmin+3,B-3)}const dx=p.wx-p.x,dz=p.wz-p.z,d=Math.hypot(dx,dz)||1;return{x:dx/d,z:dz/d}}
+/* solid obstacles: vehicle = row of circles along its length; stops and bounces a little on a hit (no fail) */
+function vCirc(p){const fl=p.obj.userData.fl||4,r=clamp(fl*.15,.4,1.3),n=Math.max(1,Math.round(fl/(1.5*r))),a=[];for(let k=0;k<n;k++)a.push(n===1?0:(-fl/2+r)+(fl-2*r)*k/(n-1));return{r,a,fx:Math.sin(p.rot),fz:Math.cos(p.rot),fl}}
+function solidPush(p,V,ox,oz,or){let hit=0;for(const off of V.a){const cx=p.x+V.fx*off,cz=p.z+V.fz*off,dx=cx-ox,dz=cz-oz,d=Math.hypot(dx,dz),m=or+V.r;if(d<m){const k=m-d;if(d>.001){p.x+=dx/d*k;p.z+=dz/d*k}else{p.x-=V.fx*k*Math.sign(p.spd||1);p.z-=V.fz*k*Math.sign(p.spd||1)}const mv=Math.sign(p.spd)||0,dot=d>.001?-(dx*V.fx+dz*V.fz)/d*mv:1;if(dot>.35)hit=Math.max(hit,dot)}}return hit}
+function solid(p,dt){const V=vCirc(p),reach=V.fl/2+V.r+.5;let hit=0;
+ for(const o of obstacles){if(Math.abs(p.x-o.x)>o.r+reach||Math.abs(p.z-o.z)>o.r+reach)continue;hit=Math.max(hit,solidPush(p,V,o.x,o.z,o.r))}
+ p.age=(p.age||0)+dt;if(S.game==='drive'&&p.age>3&&typeof DCARS!=='undefined')for(const c of DCARS){if(!c.c.visible)continue;const q=c.c.position,Lc=(c.len||3.8)*c.c.scale.x;if(Math.abs(p.x-q.x)>Lc/2+reach||Math.abs(p.z-q.z)>Lc/2+reach)continue;const rc=clamp(Lc*.17,.35,1.25),n=Math.max(1,Math.round(Lc/(1.5*rc))),hx=Math.sin(c.c.rotation.y),hz=Math.cos(c.c.rotation.y);for(let k=0;k<n;k++){const off=n===1?0:(-Lc/2+rc)+(Lc-2*rc)*k/(n-1);hit=Math.max(hit,solidPush(p,V,q.x+hx*off,q.z+hz*off,rc))}}
+ if(hit){const fast=Math.abs(p.spd)>2.2;p.spd=fast?-p.spd*.25*hit:p.spd*(1-hit);if(fast&&!p.bumpT){p.bumpT=.5;p.jig=Math.max(p.jig||0,.8);if(p.vy!==undefined)p.vy+=1.2;if(!p.ai&&sfx.bonk)sfx.bonk()}}
+ if(p.bumpT)p.bumpT=Math.max(0,p.bumpT-dt)}
 function drive(p,inp,dt){const L=Math.hypot(inp.x,inp.z),max=p.v.speed*p.mul*boostOf(p),r0=p.rot;
  if(inp.car){const th=-inp.z,st=inp.x;if(th>.1)p.spd+=(max-p.spd)*Math.min(1,2.2*dt);else if(th<-.1){if(p.spd>.6)p.spd=Math.max(0,p.spd-22*dt);else p.spd+=(-max*.45-p.spd)*Math.min(1,2.5*dt)}else p.spd+=(0-p.spd)*Math.min(1,3*dt);
   const sf=Math.abs(p.spd)<.3?.6:Math.min(1,Math.abs(p.spd)/3+.3)*Math.sign(p.spd);p.rot-=st*2.6*sf*dt}
  else if(L>.1){const tr=Math.atan2(inp.x,inp.z),d=angDiff(tr,p.rot);p.rot+=clamp(d,-4.5*dt,4.5*dt);const al=Math.max(0,Math.cos(d));p.spd+=(max*(.3+.7*al)-p.spd)*Math.min(1,3*dt)}else p.spd+=(0-p.spd)*Math.min(1,5*dt);
  p.x+=Math.sin(p.rot)*p.spd*dt;p.z+=Math.cos(p.rot)*p.spd*dt;const BB=state==='menu'?B:S.game==='drive'?160:S.game==='race'?95:B;p.x=clamp(p.x,-BB,BB);const bz=SITES[S.site].river&&state==='explore'?zones.find(z=>z.done&&Math.abs(p.x-z.grp.position.x)<1.5):null;p.z=clamp(p.z,bz?-31.5:zmin,BB);if(bz&&p.z<-21){const bx0=bz.grp.position.x;p.x=clamp(p.x,bx0-1.05,bx0+1.05)}p.elev=bz?clamp((-20.3-p.z)/1.6,0,1)*1.47:0;
- for(const o of obstacles){const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz),m=o.r+1.3;if(d<m&&d>.001){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m}}
+ solid(p,dt);
  const acc=(p.spd-p.ps)/Math.max(dt,1e-3);p.ps=p.spd;p.acc+=(acc-p.acc)*Math.min(1,6*dt);p.turn+=(angDiff(p.rot,r0)/Math.max(dt,1e-3)-p.turn)*Math.min(1,6*dt);
  p.jig*=Math.exp(-4*dt);p.hopV-=(p.hop>.3?18:30)*dt;p.hop+=p.hopV*dt;if(p.hop>HOPMAX()){p.hop=HOPMAX();p.hopV=Math.min(p.hopV,0)}if(p.hop<=0){p.hop=0;p.hopV=0}}
 function pickup(p){if(p.cargo>=p.v.cap||(p.act&&p.act.kind==='dump'))return;const s=SITES[S.site];
@@ -1724,7 +1732,7 @@ function pickup(p){if(p.cargo>=p.v.cap||(p.act&&p.act.kind==='dump'))return;cons
   flyer(itemMesh(r.item,1),new V3(r.x,.7,r.z),()=>anchorWorld(p),.35);
   if(!p.ai){if(p.cargo>=p.v.cap){toast(p,'Truck full! Take it back!');say('The truck is full! Take it to the site!')}else if(!p.said){p.said=1;toast(p,`Got ${ITEMS[r.item].name}!`)}}
   if(p.cargo>=p.v.cap)break}}
-function unload(p){const z=p.zone;if(p.act||z.done||p.cargo<=0)return;if(Math.hypot(z.x-p.x,z.z-p.z)>3.4)return;if(z.count+z.incoming>=z.goal)return;
+function unload(p){const z=p.zone;if(p.act||z.done||p.cargo<=0)return;{const V=vCirc(p);let e=1e9;for(const off of V.a)e=Math.min(e,Math.hypot(z.x-(p.x+V.fx*off),z.z-(p.z+V.fz*off))-V.r);if(e>Math.max(2.1,(siteObs(SITES[S.site])||0)+.7))return}if(z.count+z.incoming>=z.goal)return;
  p.act={kind:'dump',t:0,dur:p.vi===4?2:1.7,fired:false};sfx.hyd();sfx.beep();if(p.vi===4)rumble(1.8,.14,250);if(!p.ai)toast(p,p.vi===4?'Pour the concrete!':'Unload here!');workers.forEach(w=>{if(w.flag&&w.zone===z)w.wave=2})}
 function release(p){const z=p.zone,ud=p.obj.userData,s=SITES[S.site];const n=Math.min(p.cargo,z.goal-z.count-z.incoming);if(n<=0)return;
  p.obj.updateMatrixWorld(true);const ch=ud.anchor.children,pos=[];
