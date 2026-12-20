@@ -148,7 +148,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 @media (max-height:520px),(max-width:520px){#spd{display:none!important}#mm{left:auto!important;right:10px!important;top:64px!important;width:86px!important;height:86px!important}}
 #menu .card{overflow:hidden;position:relative}#menu .cardin{transform-origin:0 0}
 @media (orientation:landscape) and (max-height:600px){.vgrid.many{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important}#sg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}}
-#ver{position:absolute;right:8px;bottom:6px;font:700 12px/1 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:10px;z-index:5;pointer-events:none}
+#ver{display:inline-block;vertical-align:middle;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#2f7cf6;padding:4px 8px;border-radius:10px;margin-left:6px;letter-spacing:.3px}
 </style>
 </head>
 <body class="inmenu">
@@ -211,12 +211,12 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
 </div>
 
 <div id="lyric"></div>
-<div id="menu" class="screen"><div id="ver">v45</div>
+<div id="menu" class="screen">
   <div class="card"><div class="cardin">
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks</h1><p>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v46</span></h1><p>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -898,6 +898,24 @@ Object.assign(STR,{
   fin(g,top,W,C,FL){bx(W+.6,.3,5.6,0xfbfaf5,0,top+.15,0,g);bx(W*.35,.9,2.2,0xf3f1ea,0,top+.75,-.6,g);vnFlag(g,0,top+1.2,-.6,1.2);bx(W+1.2,.25,1.2,0xfbfaf5,0,.12,3.3,g);
    const lw=mesh(new THREE.BoxGeometry(W+2,.04,3.4),mat(0x5cb84a,.95,0),0,.02,5.6,g);lw.receiveShadow=true;const fo=G_(0,0,5.6);g.add(fo);cy(1.3,1.4,.35,0xe3e0d6,0,.18,0,fo,24);cy(1.1,1.1,.06,0x4fb3ff,0,.36,0,fo,24);cy(.12,.12,1,0xe3e0d6,0,.7,0,fo,8);sph(.3,0xbfe6ff,0,1.3,0,fo,10,8);
    [-1,1].forEach(s=>{sph(1,0x3f9a3a,s*(W/2+1.4),2,1,g,10,8);cy(.15,.2,1.5,0x7a5a3a,s*(W/2+1.4),.75,1,g,8)})}}),
+ vienminh:LMB({C:()=>[0,3,3,4,4,5][lv()],FL:()=>lv()>=4?2:1,cw:2.4,cd:2.8,fh:2,s:['Foundation','Pagoda walls','Curved roof tiles'],i:['block','brick','tile'],dn:(C,FL)=>2*C,tcam:[14,9.5,15,2.2],
+  wall(g,f,k,front,C){mesh(new THREE.BoxGeometry(2.4,2,2.8),tmat('plaster',0xf4d27a),0,0,0,g);bx(2.46,.16,2.86,0x9c2f22,0,.96,0,g);[-1.12,1.12].forEach(x=>cy(.13,.13,2,0x9c2f22,x,0,1.42,g,10));if(front){const d=bx(.9,1.4,.05,0x7a2a1a,0,-.3,1.42,g);bx(1.1,.12,.06,0xe0b13a,0,.45,1.43,g)}else{bx(.7,.6,.05,0x7a2a1a,0,.2,-1.42,g)}},
+  deco(j,C,FL){const k=j%C,back=j>=C,x=(k-(C-1)/2)*2.4,g=G_(x,.3+2*FL+.45,back?-.75:.75);const r=bx(2.6,.1,1.8,0x8e3b24,0,0,0,g);r.rotation.x=back?-.5:.5;r.material=tmat('tile');if(k===0||k===C-1){const e=cone(.18,.7,0x8e3b24,(k===0?-1:1)*1.3,.25,back?-.75:.75,g,6);e.rotation.z=(k===0?1:-1)*.9}return g},
+  fin(g,top,W,C,FL){bx(W+.2,.18,.5,0x9c2f22,0,top+1.05,0,g);
+   const T=G_(-W/2-2.4,0,-.4);g.add(T);for(let t=0;t<4;t++){const w=2.2-t*.42,y=t*1.5;bx(w,1.3,w,0xf4d27a,0,y+.65,0,T);const rf=cone(w*.95,.7,0x8e3b24,0,y+1.55,0,T,4);rf.rotation.y=PI/4;rf.material=tmat('tile')}cone(.18,.9,0xe0b13a,0,6.6,0,T,8);
+   const gate=G_(0,0,5.2);g.add(gate);[-2.2,0,2.2].forEach((x,i)=>{const w=i===1?1.9:1.3,h=i===1?3:2.3;[-1,1].forEach(s=>cy(.14,.14,h,0x9c2f22,x+s*w/2,h/2,0,gate,10));bx(w+.5,.2,.9,0x9c2f22,x,h,0,gate);const r=cone(w*.62,.55,0x8e3b24,x,h+.38,0,gate,4);r.rotation.y=PI/4;r.scale.z=.45});
+   signBoard('VIEN MINH','#9c2f22','#ffd34d',1.7,.35,gate,0,2.55,.48);
+   const B=G_(W/2+2.2,0,2.4);g.add(B);cy(.9,1.05,.5,0xe9e3d6,0,.25,0,B,16);cy(.75,.8,.25,0xf2a8c0,0,.62,0,B,12);sph(.62,0xf5f1e6,0,1.15,0,B,12,10);cy(.32,.5,1.1,0xf5f1e6,0,1.85,0,B,12);sph(.34,0xf5f1e6,0,2.62,0,B,12,10);sph(.13,0xf5f1e6,0,2.98,0,B,8,6);
+   [[-W/2-1,3.6],[W/2+1,4.4],[-W/2+.6,4.8]].forEach(([x,z])=>{cy(.04,.04,1.6,0x5a3a22,x,.8,z,g,6);sph(.22,0xff3b2a,x,1.7,z,g,10,8)});
+   [-1,1].forEach(s=>{sph(1.1,0x3f9a3a,s*(W/2+.9),2.1,-1.8,g,10,8);cy(.16,.22,1.6,0x7a5a3a,s*(W/2+.9),.8,-1.8,g,8)});
+   const yd=mesh(new THREE.BoxGeometry(W+3,.04,3.6),tmat('stone'),0,.02,3.4,g);yd.receiveShadow=true}}),
+ topaz:LMB({C:()=>[0,2,2,3,3,4][lv()],FL:()=>[0,4,5,6,7,8][lv()],cw:2.2,cd:2.4,fh:1.05,s:['Foundation','Apartment floors','Glass balconies'],i:['block','block','panel'],tcam:[13,10,14,4.5],
+  wall(g,f,k,front){mesh(new THREE.BoxGeometry(2.2,1.05,2.4),tmat('plaster',0xf4f6f8),0,0,0,g);bx(2.24,.08,2.44,0xc9d2dc,0,.5,0,g);const z=front?1.21:-1.21;mesh(new THREE.BoxGeometry(1.5,.62,.05),GLASS,-.2,.02,z,g);bx(.12,.9,.07,0x2f8ad8,.85,0,z,g)},
+  deco(j,C,FL){const f=Math.floor(j/C),x=((j%C)-(C-1)/2)*2.2,g=G_(x,.3+.32+f*1.05,1.52);bx(2,.06,.6,0xe8edf2,0,-.3,0,g);mesh(new THREE.BoxGeometry(2,.42,.04),GLASS,0,-.06,.29,g);bx(2,.04,.05,0xc0c8d0,0,.15,.29,g);return g},
+  fin(g,top,W,C,FL){bx(W+.3,.3,2.9,0xe8edf2,0,top+.15,0,g);bx(W*.55,1,1.6,0x2f8ad8,0,top+.8,-.3,g);bx(W*.55+.1,.1,1.7,0xe8edf2,0,top+1.35,-.3,g);const sg=G_(0,top+.8,.52);g.add(sg);signBoard('TOPAZ ELITE','#ffffff','#1d5fa8',Math.min(W*.5,3.2),.45,sg,0,0,0);
+   const pd=G_(0,0,3.6);g.add(pd);bx(W+3,1.6,2.6,0xdfe5ea,0,.8,0,pd);mesh(new THREE.BoxGeometry(W+2.6,.9,.05),GLASS,0,.85,1.31,pd);
+   const pool=mesh(new THREE.BoxGeometry(Math.max(3,W*.6),.06,1.6),mat(0x3fc4f0,.15,.1),0,1.64,0,pd);
+   palmT(g,-W/2-1.8,3.2,2.8);palmT(g,W/2+1.8,3.2,2.8);palmT(g,W/2+1.6,-1.6,2.4)}}),
  benthanh:LMB({C:()=>[0,3,3,4,4,5][lv()],FL:()=>1,cw:2.4,cd:2.8,fh:2,s:['Foundation','Market walls','Roof tiles'],i:['block','brick','tile'],dn:C=>2*C,tcam:[11,7.5,12,2.4],
   wall(g,f,k,front,C){mesh(new THREE.BoxGeometry(2.4,2,2.8),tmat('plaster',0xf1e4c4),0,0,0,g);bx(2.44,.14,2.84,0xe3d2a8,0,.97,0,g);if(front){const ar=mesh(new THREE.CylinderGeometry(.6,.6,.06,16,1,false,0,PI),mat(0x3a4a58,.6,.1),0,.05,1.41,g);ar.rotation.x=PI/2;ar.rotation.y=PI/2;bx(1.2,.7,.05,0x3a4a58,0,-.55,1.41,g)}},
   deco(j,C){const k=j%C,back=j>=C,x=(k-(C-1)/2)*2.4,g=G_(x,2.3+.35,back?-.7:.7);const r=bx(2.5,.08,1.6,0xb8452c,0,0,0,g);r.rotation.x=back?-.45:.45;r.material=tmat('tile');return g},
@@ -930,7 +948,9 @@ SITES.splice(SITES.length,0,
  {name:'Landmark 81',kind:'lm81',lm:true,structName:'Landmark 81',sky:0x7fc2f0,hz:0xe4f2ff,ground:0x6fbf45,dirt:0xc7a06c,tree:0x3fae49,palm:true,obsR:2.8,zO:-15,pad:5.6,crane:true,slab:5},
  {name:'Bitexco Tower',kind:'bitexco',lm:true,structName:'Bitexco Tower',sky:0x86c8f2,hz:0xe8f4ff,ground:0x74c24a,dirt:0xc9a46e,tree:0x3a9e45,obsR:2.8,zO:-15,pad:5.6,crane:true,slab:5},
  {name:'Ben Thanh Market',kind:'benthanh',lm:true,structName:'Ben Thanh Market',sky:0x86c8f2,hz:0xfff0d6,ground:0x74c24a,dirt:0xc9a46e,tree:0x3a9e45,obsR:3.4,zO:-15,pad:7,crane:true,slab:6.5},
- {name:'Independence Palace',kind:'palace',lm:true,structName:'Independence Palace',sky:0x7fc2f0,hz:0xe4f2ff,ground:0x6fbf45,dirt:0xc7a06c,tree:0x3fae49,obsR:3.4,zO:-15,pad:7.5,crane:true,slab:7}
+ {name:'Independence Palace',kind:'palace',lm:true,structName:'Independence Palace',sky:0x7fc2f0,hz:0xe4f2ff,ground:0x6fbf45,dirt:0xc7a06c,tree:0x3fae49,obsR:3.4,zO:-15,pad:7.5,crane:true,slab:7},
+ {name:'Vien Minh Pagoda',kind:'vienminh',lm:true,structName:'Vien Minh Pagoda',sky:0x86c8f2,hz:0xfff0d6,ground:0x74c24a,dirt:0xc9a46e,tree:0x3a9e45,obsR:3.4,zO:-15,pad:7,crane:true,slab:6.5},
+ {name:'Topaz Elite',kind:'topaz',lm:true,structName:'Topaz Elite apartments',sky:0x7fc2f0,hz:0xe4f2ff,ground:0x6fbf45,dirt:0xc7a06c,tree:0x3fae49,palm:true,obsR:3,zO:-15,pad:6.5,crane:true,slab:6}
 );
 SITES.forEach(s=>s.desc=STR[s.kind].stages.map(x=>x.name).join(', '));
 function fullStructure(si){const k=SITES[si].kind,g=new THREE.Group();for(let i=0;i<siteGoal(si);i++)g.add(pieceAt(k,i));g.add(STR[k].finale());return g}
