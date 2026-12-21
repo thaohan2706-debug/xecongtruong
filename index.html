@@ -229,7 +229,7 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks <span id="ver">v50</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v51</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -1953,8 +1953,8 @@ function frame(now){requestAnimationFrame(frame);if(VX.dirty)try{vxFlush()}catch
  if(LOWP){AQ.t+=dt;AQ.n++;if(AQ.t>2){const fps=AQ.n/AQ.t;AQ.t=0;AQ.n=0;const pr=renderer.getPixelRatio();let np=pr;if(fps<42)np=Math.max(1,pr-.15);else if(fps>56)np=Math.min(AQ.max,pr+.1);if(Math.abs(np-pr)>.01)renderer.setPixelRatio(np)}AQ.f++;renderer.shadowMap.autoUpdate=false;if(AQ.f%2===0||state==='menu')renderer.shadowMap.needsUpdate=true}
  // cameras
  const vs=views(),H=innerHeight;renderer.setScissorTest(true);
- if(S.mode==='2p'&&NET.role==='host'&&NET.conn&&NET.conn.open&&NET.gcan){NET.gf=(NET.gf||0)+1;if(NET.gf%2===0){const pr=renderer.getPixelRatio(),W=Math.min(innerWidth,1024),Hh=Math.min(innerHeight,Math.floor(W*9/16)),gw=Math.floor(W*pr),gh=Math.floor(Hh*pr),gc=NET.gcan;if(gc.width!==gw||gc.height!==gh){gc.width=gw;gc.height=gh}
-  camStep(cams[1],1,W/Hh,dt*2);renderer.setScissorTest(true);renderer.setViewport(0,0,W,Hh);renderer.setScissor(0,0,W,Hh);renderer.render(scene,cams[1]);const cv_=renderer.domElement;NET.gctx.drawImage(cv_,0,cv_.height-gh,gw,gh,0,0,gw,gh)}}
+ if(S.mode==='2p'&&NET.role==='host'&&NET.conn&&NET.conn.open&&NET.gcan){NET.gf=(NET.gf||0)+1;NET.dta=(NET.dta||dt)*.92+dt*.08;const gskip=NET.dta>1/38?2:1;if(NET.gf%gskip===0){const pr=renderer.getPixelRatio(),ga=NET.gasp||16/9;let Wc=Math.min(innerWidth,innerHeight*ga),Hc=Wc/ga;const kq=Math.min(1,1280/(Math.max(Wc,Hc)*pr));const W=Math.max(64,Math.floor(Wc*kq)),Hh=Math.max(64,Math.floor(Hc*kq)),gw=Math.floor(W*pr),gh=Math.floor(Hh*pr),gc=NET.gcan;if(gc.width!==gw||gc.height!==gh){gc.width=gw;gc.height=gh}
+  camStep(cams[1],1,W/Hh,dt*gskip);renderer.setScissorTest(true);renderer.setViewport(0,0,W,Hh);renderer.setScissor(0,0,W,Hh);renderer.render(scene,cams[1]);const cv_=renderer.domElement;NET.gctx.drawImage(cv_,0,cv_.height-gh,gw,gh,0,0,gw,gh)}}
  vs.forEach((r,i)=>{const cam=cams[i];camStep(cam,i,r.w/r.h,dt);
   const y=H-r.y-r.h;if(PP.on&&vs.length===1){renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(PP.w!==r.w||PP.h!==r.h||PP.cam!==cam)ppSetup(cam,r.w,r.h);PP.comp.render(dt)}else{renderer.setViewport(r.x,y,r.w,r.h);renderer.setScissor(r.x,y,r.w,r.h);renderer.render(scene,cam)}});ppFps(dt);
  {const L=cams[0].userData.look;sun.position.set(L.x+18,L.y+32,L.z+14);sun.target.position.copy(L);const c0=cams[0].position;tmpV.set(18,32,14).normalize().multiplyScalar(240).add(c0);sunGlow.position.copy(tmpV);sunCore.position.copy(tmpV)}
@@ -2007,21 +2007,23 @@ async function netHost(tries=0){try{await netLib()}catch(e){netMsg('Online play 
   c.on('data',netData);c.on('close',()=>{NET.conn=null;try{NET.call&&NET.call.close()}catch(e){}NET.call=null;netRelease();if(S.mode==='2p'){S.mode='net';if(state==='menu')renderMenu()}if(NET.role==='host')netMsg('Your friend left. Room code: '+NET.code)})})}
 function netCall(){if(!NET.gcan){NET.gcan=document.createElement('canvas');NET.gcan.width=640;NET.gcan.height=360;NET.gctx=NET.gcan.getContext('2d')}const tr=[...NET.gcan.captureStream(30).getVideoTracks()],a=ac();
  if(a&&a.createMediaStreamDestination){if(!NET.dest){NET.dest=a.createMediaStreamDestination();OUT(a).connect(NET.dest)}tr.push(...NET.dest.stream.getAudioTracks())}
- NET.call=NET.peer.call(NET.conn.peer,new MediaStream(tr))}
+ tr.forEach(t=>{if(t.kind==='video')try{t.contentHint='motion'}catch(e){}});NET.call=NET.peer.call(NET.conn.peer,new MediaStream(tr),{sdpTransform:sdpFast});netBoost(0)}
+function sdpFast(sdp){try{const L=sdp.split('\r\n'),out=[],X='x-google-start-bitrate=2500;x-google-min-bitrate=700;x-google-max-bitrate=4500';let vid=false;const pts={};L.forEach(l=>{const m=/^a=rtpmap:(\d+) (VP8|VP9|H264)\//.exec(l);if(m)pts[m[1]]=1});const has={};L.forEach(l=>{const m=/^a=fmtp:(\d+) /.exec(l);if(m)has[m[1]]=1});L.forEach(l=>{if(l.startsWith('m='))vid=l.startsWith('m=video');const fm=/^a=fmtp:(\d+) /.exec(l);if(fm&&pts[fm[1]]&&l.indexOf('x-google')<0)l+=';'+X;out.push(l);if(vid&&l.startsWith('c=IN'))out.push('b=AS:4500');const rm=/^a=rtpmap:(\d+) (VP8|VP9|H264)\//.exec(l);if(rm&&!has[rm[1]])out.push('a=fmtp:'+rm[1]+' '+X)});return out.join('\r\n')}catch(e){return sdp}}
+function netBoost(n){const pc=NET.call&&NET.call.peerConnection;if(!pc){if(n<40)setTimeout(()=>netBoost(n+1),250);return}pc.getSenders().forEach(sd=>{if(!sd.track||sd.track.kind!=='video')return;try{const pa=sd.getParameters();if(!pa.encodings||!pa.encodings.length)pa.encodings=[{}];pa.encodings[0].maxBitrate=4500000;pa.encodings[0].maxFramerate=30;pa.encodings[0].scaleResolutionDownBy=1;pa.degradationPreference='balanced';sd.setParameters(pa).catch(()=>{})}catch(e){}});if(n<6)setTimeout(()=>netBoost(n+6),1500)}
 function netSend(){if(NET.role==='host'&&NET.conn&&NET.conn.open)NET.conn.send({t:'st',hud:(()=>{try{const t=document.querySelectorAll('.pv')[1].querySelector('.tag');return t?t.innerText.trim().slice(0,90):''}catch(e){return ''}})(),s:state==='menu'?'menu':'play',ok:VEH.map((v,i)=>i).filter(i=>!(S.game==='build'&&VEH[i].road)),v:S.v[1],c:S.c[1]})}
 setInterval(netSend,1000);
 const NETK={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight',Space:'Enter',NumpadEnter:'Enter',ShiftLeft:'ShiftRight'};
-function netData(d){if(d&&d.t==='pick'&&state==='menu'&&S.mode==='2p'){const v=+d.v,c=+d.c;if(VEH[v]&&!(S.game==='build'&&VEH[v].road))S.v[1]=v;if(BODY[c]&&c!==S.c[1]){S.c[1]=c;vThumbs(1)}renderMenu();return}if(!d||d.t!=='k')return;const code=NETK[d.c]||d.c;if(!/^(Arrow(Up|Down|Left|Right)|Enter|ShiftRight)$/.test(code))return;
+function netData(d){if(d&&d.t==='sz'){const a=(+d.w)/(+d.h);if(a>0)NET.gasp=Math.min(2.4,Math.max(.42,a));return}if(d&&d.t==='pick'&&state==='menu'&&S.mode==='2p'){const v=+d.v,c=+d.c;if(VEH[v]&&!(S.game==='build'&&VEH[v].road))S.v[1]=v;if(BODY[c]&&c!==S.c[1]){S.c[1]=c;vThumbs(1)}renderMenu();return}if(!d||d.t!=='k')return;const code=NETK[d.c]||d.c;if(!/^(Arrow(Up|Down|Left|Right)|Enter|ShiftRight)$/.test(code))return;
  if(!d.d){NK[code]=false;return}if(!/^(play|explore|count|race|rfin|drive)$/.test(state))return;if(code==='Enter'){const p=humans&&humans[1];if(d.r){if(p)p.hopV=Math.min(p.hopV+1.2,7.5)}else horn(1);return}NK[code]=true}
 async function netJoin(){const code=($('#netCode').value||'').replace(/\D/g,'');if(code.length!==4){netMsg('Type the 4 numbers of the room code.');return}
  try{await netLib()}catch(e){netMsg('Online play could not load. Check the internet.');return}
  netClose();NET.role='guest';NET.code=code;netMsg('Joining room '+code+'…');
  const pr=new Peer(undefined,netOpts());NET.peer=pr;
  pr.on('open',()=>{const c=pr.connect('happytrucks-'+code,{reliable:true});NET.conn=c;
-  c.on('open',()=>{netMsg('Joined room '+code+'!');const gr=$('#gRole');if(gr)gr.textContent='You are the GUEST in room '+code;guestShow(true);say('You joined! You drive the red truck.',true)});
+  c.on('open',()=>{netMsg('Joined room '+code+'!');const gr=$('#gRole');if(gr)gr.textContent='You are the GUEST in room '+code;gSize();guestShow(true);say('You joined! You drive the red truck.',true)});
   c.on('data',d=>{if(d&&d.t==='st'){$('#gWait').classList.toggle('hidden',d.s!=='menu');$('#gVid').style.visibility=d.s==='menu'?'hidden':'visible';const gh=$('#gHud');gh.textContent=d.hud||'';gh.classList.toggle('hidden',d.s==='menu'||!d.hud);if(d.s==='menu')gPick(d)}});
   c.on('close',()=>{if(NET.role==='guest'){guestShow(false);netMsg('The room closed.')}})});
- pr.on('call',call=>{NET.call=call;call.answer();call.on('stream',st=>{const v=$('#gVid');v.srcObject=st;v.play().catch(()=>$('#gTap').classList.remove('hidden'))})});
+ pr.on('call',call=>{NET.call=call;call.answer(undefined,{sdpTransform:sdpFast});call.on('stream',st=>{try{call.peerConnection.getReceivers().forEach(r=>{try{r.playoutDelayHint=0;r.jitterBufferTarget=0}catch(e){}})}catch(e){}gSize();const v=$('#gVid');v.srcObject=st;v.play().catch(()=>$('#gTap').classList.remove('hidden'))})});
  pr.on('error',e=>{if(NET.role==='guest')netMsg(e.type==='peer-unavailable'?'No room with code '+code+'. Check the numbers.':'Online problem ('+e.type+'). Try again.')})}
 function guestShow(on){NET.gv=on;$('#guest').classList.toggle('hidden',!on);if(on){musicStop();engineStop();$('#menu').classList.add('hidden')}else{const v=$('#gVid');if(v.srcObject){v.srcObject=null}if(state==='menu')$('#menu').classList.remove('hidden')}}
 const GP={k:''};function gPick(d){const ok=d.ok||[];if(GP.c!==d.c){GP.c=d.c;S.c[1]=d.c;vThumbs(1)}const key=ok.join(',')+'|'+d.v+'|'+d.c;if(key===GP.k)return;GP.k=key;
@@ -2029,6 +2031,8 @@ const GP={k:''};function gPick(d){const ok=d.ok||[];if(GP.c!==d.c){GP.c=d.c;S.c[
  $('#gsw').innerHTML=BODY.map((b,i)=>`<button data-gc="${i}" aria-pressed="${d.c===i}" aria-label="${b.n}" style="--k:${hex(b.c)}"></button>`).join('');GP.v=d.v}
 document.addEventListener('click',e=>{if(NET.role!=='guest')return;const b=e.target.closest('[data-gv],[data-gc]');if(!b||!NET.conn||!NET.conn.open)return;const v=b.dataset.gv!==undefined?+b.dataset.gv:GP.v,c=b.dataset.gc!==undefined?+b.dataset.gc:GP.c;
  try{sfx.click()}catch(_){}if(b.dataset.gv!==undefined)say(VEH[v].name,true);NET.conn.send({t:'pick',v,c})});
+function gSize(){if(NET.role==='guest'&&NET.conn&&NET.conn.open)NET.conn.send({t:'sz',w:innerWidth,h:innerHeight})}
+addEventListener('resize',()=>{clearTimeout(gSize.t);gSize.t=setTimeout(gSize,300)});
 function gSend(c,d,r){if(NET.role==='guest'&&NET.conn&&NET.conn.open)NET.conn.send({t:'k',c,d:d?1:0,r:r?1:0})}
 addEventListener('keydown',e=>{if(!NET.gv)return;if(/^Arrow|^Space$|^Enter$|^Key[WASD]$|^Shift/.test(e.code)){e.preventDefault();gSend(e.code,1,e.repeat)}},true);
 addEventListener('keyup',e=>{if(NET.gv)gSend(e.code,0)},true);
