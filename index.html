@@ -229,7 +229,7 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks <span id="ver">v51</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v52</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -2045,11 +2045,13 @@ $('#gTap').addEventListener('click',()=>{$('#gVid').play().catch(()=>{});$('#gTa
 $('#gExit').addEventListener('click',()=>{netClose();netMsg('You left the room.')});
 
 /* fit the whole menu on one screen (phone, tablet, computer): scale the card content down instead of scrolling */
-function fitMenu(){const m=$('#menu');if(!m||m.classList.contains('hidden'))return;const card=m.querySelector('.card'),inn=m.querySelector('.cardin');if(!card||!inn)return;
- const cs=getComputedStyle(m),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-12;let k=+inn.dataset.k||1;
- for(let it=0;it<4;it++){const h=inn.scrollHeight;let kn=Math.min(1,H/h);if(kn>k)kn=k+(kn-k)*.6;kn=Math.max(.35,Math.floor(kn*100)/100);if(Math.abs(kn-k)<.008)break;k=kn;inn.style.width=(100/k)+'%';inn.style.transform=k<1?`scale(${k})`:'';inn.dataset.k=k}
- card.style.height=Math.ceil(inn.scrollHeight*k)+'px'}
-setInterval(fitMenu,300);addEventListener('resize',()=>setTimeout(fitMenu,50));document.addEventListener('click',()=>{setTimeout(fitMenu,30);setTimeout(fitMenu,250)},true);
+function fitMenu(force){const m=$('#menu');if(!m||m.classList.contains('hidden'))return;const card=m.querySelector('.card'),inn=m.querySelector('.cardin');if(!card||!inn)return;
+ const cs=getComputedStyle(m),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-12,st=[...m.querySelectorAll('.step')].map(e=>e.classList.contains('hidden')?0:1).join('');
+ const sig=H+'|'+m.clientWidth+'|'+st+'|'+inn.innerHTML.length;if(!force&&sig===fitMenu.sig)return;fitMenu.sig=sig;
+ const setK=k=>{inn.style.width=k<1?(100/k)+'%':'';inn.style.transform=k<1?`scale(${k})`:'';inn.dataset.k=k};
+ let best=.35;for(let k=1;k>=.35;k=Math.round((k-.04)*100)/100){setK(k);if(inn.scrollHeight*k<=H){best=k;break}}
+ setK(best);card.style.height=Math.ceil(inn.scrollHeight*best)+'px'}
+setInterval(fitMenu,300);addEventListener('resize',()=>setTimeout(()=>fitMenu(1),50));document.addEventListener('click',()=>{setTimeout(fitMenu,30);setTimeout(fitMenu,250)},true);
 function renderMenu(){
  [0,1].forEach(pi=>{if(S.game==='build'&&VEH[S.v[pi]].road)S.v[pi]=pi;$('#vg'+pi).classList.toggle('many',S.game!=='build');$('#vg'+pi).innerHTML=VEH.map((v,i)=>(S.game==='build'&&v.road)?'':`<button class="opt" data-p="${pi}" data-v="${i}" aria-pressed="${S.v[pi]===i}"><img alt="" src="${thumbs[pi][i]}">${v.name}<span class="st">${stat('Fast',v.fast)}${stat('Carry',v.load)}${stat('Reach',v.far)}</span></button>`).join('')});
  $('#dfg').innerHTML=S.mode==='ai'?'Robot buddy: '+['Easy','Normal','Hard'].map((n,k)=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${['🐢','🚗','🚀'][k]} ${n}</button>`).join(''):'';$('#lvg').innerHTML=(S.game==='race'?[1,2,3]:[1,2,3,4,5]).map(k=>`<button class="opt" data-lv="${k}" aria-pressed="${lv()===k}"><span class="lvs">${'★'.repeat(k)}</span>Level ${k}: ${LVN[k]}<small>${['','Small build, quick to finish','A bigger build','The biggest build','A huge build','A giant build'][k]}</small></button>`).join('');{const lmT=!!S.lmTab;$('#sg').innerHTML=`<div class="stabs"><button data-lmtab="0" aria-pressed="${!lmT}">🏗️ Building sites</button><button data-lmtab="1" aria-pressed="${lmT}">🏙️ Saigon landmarks</button></div>`+SITES.map((s,i)=>(!!s.lm!==lmT)?'':`<button class="opt" data-site="${i}" aria-pressed="${S.site===i}"><img alt="" src="${sthumbs[i]}">${s.name}<small>${s.desc}</small></button>`).join('')}
