@@ -152,6 +152,19 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </style>
 </head>
 <body class="inmenu">
+<script>/* Christmas theme until Sun 27 Dec 2026 23:59 Vietnam time (UTC+7) */window.XMAS=Date.now()<Date.UTC(2026,11,27,17,0,0)||/[?&]xmas=1/.test(location.search);if(/[?&]xmas=0/.test(location.search))window.XMAS=false;if(window.XMAS)document.body.classList.add('xmas');</script>
+<style>
+#snowfx{position:fixed;inset:0;pointer-events:none;z-index:10000;overflow:hidden;display:none}
+body.xmas.inmenu #snowfx,body.xmas #snowfx.boot{display:block}
+#snowfx i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 4px rgba(255,255,255,.9);animation:snowf linear infinite}
+@keyframes snowf{to{transform:translate3d(var(--dx),105vh,0)}}
+body.xmas .stripe{background:repeating-linear-gradient(-45deg,#e63b3b 0 20px,#ffffff 20px 40px)}
+body.xmas #boot .hill{background:#f4f8ff}body.xmas #boot .hill.b{background:#dde8f6}
+.xmasonly{display:none}body.xmas .xmasonly{display:inline}
+body.xmas #boot h1{text-shadow:0 3px 0 #c62828,0 6px 14px rgba(0,0,0,.25)}
+</style>
+<div id="snowfx" class="boot"></div>
+<script>if(window.XMAS){(function(){var f=document.getElementById('snowfx'),n=matchMedia('(pointer:coarse)').matches?40:70,h='';for(var i=0;i<n;i++){var sz=4+Math.random()*7;h+='<i style="left:'+(Math.random()*100)+'%;width:'+sz+'px;height:'+sz+'px;--dx:'+(Math.random()*60-30)+'px;animation-duration:'+(6+Math.random()*8)+'s;animation-delay:-'+(Math.random()*14)+'s;opacity:'+(.5+Math.random()*.5)+'"></i>'}f.innerHTML=h})()}</script>
 <div id="boot" role="status" aria-live="polite">
 <style>
 #boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#5bb8f5 0%,#9fdcff 55%,#ffe9a8 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .6s ease;overflow:hidden}
@@ -176,7 +189,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </style>
 <div class="cl" style="top:12%;animation-delay:-4s"></div><div class="cl" style="top:24%;animation-delay:-15s;transform:scale(.7)"></div>
 <div class="hill b"></div><div class="hill"></div>
-<div class="bx"><img class="logo" src="icons/icon.svg?v=2" alt=""><h1>Happy Construction Trucks</h1>
+<div class="bx"><img class="logo" src="icons/icon.svg?v=2" alt=""><h1>Happy Construction Trucks<span class="xmasonly"><br>🎄 Merry Christmas! 🎅</span></h1>
 <div class="road"><div class="fill" id="bootFill"></div><div class="run" id="bootRun"><img src="icons/icon.svg?v=2" alt=""></div></div>
 <p class="pct" id="bootPct">0%</p><p class="msg" id="bootMsg">Starting the engine…</p><p class="tip" id="bootTip">Tip: Press Beep to honk the horn!</p></div>
 <script>
@@ -189,7 +202,7 @@ function frac(){var a=0,b=0;for(var k in W){a+=W[k]*P[k];b+=W[k]}return b?a/b:0}
 function tick(){if(gone)return;var t=performance.now()-t0;if(P.engine<1)P.engine=Math.min(.9,t/6000);var f=frac(),cap=ready?1:.97;f=Math.min(f,cap);shown+=(f-shown)*.12;if(f-shown<.002)shown=f;
  el('bootFill').style.width=(shown*100)+'%';el('bootRun').style.left=(shown*100)+'%';el('bootPct').textContent=Math.round(shown*100)+'%';
  var cur=null;for(var k in W){if(P[k]<1){cur=M[k];break}}el('bootMsg').textContent=cur||'Ready! Let\u2019s build!';
- if((ready&&f>=1&&shown>.995&&t>1200)||t>35000){gone=true;el('bootPct').textContent='100%';el('bootFill').style.width='100%';el('bootRun').style.left='100%';setTimeout(function(){var b=el('boot');b.classList.add('out');setTimeout(function(){b.remove()},700)},250);return}
+ if((ready&&f>=1&&shown>.995&&t>1200)||t>35000){gone=true;el('bootPct').textContent='100%';el('bootFill').style.width='100%';el('bootRun').style.left='100%';setTimeout(function(){var b=el('boot');b.classList.add('out');setTimeout(function(){b.remove();var sf=document.getElementById('snowfx');if(sf)sf.classList.remove('boot')},700)},250);return}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.min(1,f))},done:function(k){if(W[k]!==undefined)P[k]=1},ready:function(){ready=true},fail:function(m){gone=true;el('bootMsg').textContent=m;el('bootPct').textContent=''}}})();
@@ -216,7 +229,7 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks <span id="ver">v48</span></h1><p>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v49</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -352,7 +365,7 @@ let AC=null;
 const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&typeof loadSounds==='function')loadSounds(AC)}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC};
 /* iPhone: play sound even with the silent switch on (audio session = playback), unlock audio on touch */
 function silentWav(){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(s)}
-let SIL=null;function audioUnlock(){try{if(!window.__ttsOk){window.__ttsOk=1;speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+let SIL=null;function audioUnlock(){try{if(!window.__ttsOk){window.__ttsOk=1;if(window.XMAS)setTimeout(()=>{try{say('Merry Christmas!')}catch(e){}},500);speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
  if(/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){if(!SIL){SIL=document.createElement('audio');SIL.setAttribute('playsinline','');SIL.setAttribute('x-webkit-airplay','deny');SIL.loop=true;SIL.preload='auto';SIL.src=silentWav()}if(SIL.paused)SIL.play().catch(()=>{})}
  const c=ac();if(c){if(c.state!=='running')c.resume().catch(()=>{});if(!c.__unl){c.__unl=1;try{const bf=c.createBuffer(1,1,22050),sr=c.createBufferSource();sr.buffer=bf;sr.connect(c.destination);sr.start(0)}catch(e){}}}}
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
@@ -964,7 +977,7 @@ function makeWorker(vest,helmet){const g=new THREE.Group(),ud={legs:[],arms:[]};
  [-1,1].forEach(s=>{const pv=new THREE.Group();pv.position.set(s*.31,1.12,0);g.add(pv);bx(.13,.48,.14,vest,0,-.22,0,pv);bx(.12,.12,.12,SKIN,0,-.5,0,pv);ud.arms.push(pv)});
  sph(.17,SKIN,0,1.36,0,g);[-1,1].forEach(s=>bx(.04,.05,.02,0x222222,s*.06,1.38,.165,g));bx(.08,.025,.02,0xb5523b,0,1.29,.16,g);
  mesh(new THREE.SphereGeometry(.2,14,8,0,PI*2,0,PI/2),helmet,0,1.42,0,g);cy(.25,.25,.03,helmet,0,1.42,.04,g,14);
- g.scale.setScalar(1.35*sizeK()*1.75/2.21);return g}
+ if(window.XMAS){cone(.21,.42,0xd62828,0,1.68,0,g,10);cy(.22,.22,.07,0xffffff,0,1.48,0,g,12);sph(.06,0xffffff,0,1.91,0,g,8,6)}g.scale.setScalar(1.35*sizeK()*1.75/2.21);return g}
 function towerCrane(x,z,h=13){const g=new THREE.Group(),Y=0xf5b800;g.position.set(x,0,z);world.add(g);mesh(new THREE.BoxGeometry(2.4,.6,2.4),tmat('conc'),0,.3,0,g);
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>bx(.12,h,.12,Y,a*.45,h/2,c*.45,g));
  for(let y=.6;y<h;y+=1.2){[[0,.45,0],[0,-.45,0]].forEach(([a,c])=>bx(.9,.07,.07,Y,0,y,c,g));[.45,-.45].forEach(a=>bx(.07,.07,.9,Y,a,y,0,g));[[.45,0],[-.45,0]].forEach(([a])=>{const d=bx(.06,1.5,.06,Y,a,y+.6,0,g);d.rotation.x=.64});[.45,-.45].forEach(c=>{const d=bx(.06,1.5,.06,Y,0,y+.6,c,g);d.rotation.z=.64})}
@@ -1297,7 +1310,8 @@ const VXM={crown:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,fl
 function vxPush(k,x,y,z,sx,sy,sz,ry=0,c=0xffffff,rx=0){VX[k].push([x,y,z,sx,sy,sz,ry,c,rx]);VX.dirty=true}
 function vxTree(x,y,z,s,c,pine){const cube=(dx,dy,dz,k)=>vxPush('crown',x+dx*s,y+dy*s,z+dz*s,k*s,k*s,k*s,0,shade(c,.82+Math.random()*.32));vxPush('trunk',x,y+.85*s,z,.45*s,1.7*s,.45*s,0,0x7a4f2a);
  if(pine){[[1.9,2.1],[1.35,3.05],[.8,3.9]].forEach(([w,h])=>{for(const a of[-1,1])for(const b of[-1,1])cube(a*w*.26,h,b*w*.26,w*.56)});cube(0,4.55,0,.45)}
- else{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(Math.abs(a)+Math.abs(b)===2&&Math.random()<.45)continue;cube(a*.85,2.25+Math.random()*.25,b*.85,.95)}for(const a of[-.45,.45])for(const b of[-.45,.45])cube(a,3.15,b,.9);cube(0,3.9,0,.72)}}
+ else{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(Math.abs(a)+Math.abs(b)===2&&Math.random()<.45)continue;cube(a*.85,2.25+Math.random()*.25,b*.85,.95)}for(const a of[-.45,.45])for(const b of[-.45,.45])cube(a,3.15,b,.9);cube(0,3.9,0,.72)}xmasDeco(x,y,z,s,pine)}
+function xmasDeco(x,y,z,s,pine){if(!window.XMAS||Math.random()>.4)return;const C=[0xe63b3b,0xffd34d,0x2f7cf6,0xffffff,0xff8a1a];const top=pine?4.6:4.25;for(let k=0;k<7;k++){const a=Math.random()*PI*2,hh=2+Math.random()*(top-2.5),rr=(pine?(1-(hh-2)/3)*1.1:1.25)+.05;vxPush('box',x+Math.cos(a)*rr*s,y+hh*s,z+Math.sin(a)*rr*s,.28*s,.28*s,.28*s,0,C[k%C.length])}vxPush('box',x,y+(top+.45)*s,z,.5*s,.5*s,.18*s,PI/4,0xffd700)}
 function treeColor(c){const r=Math.random();return r<.14?0xff9ec7:r<.19?0xffa64d:r<.24?0x9ad94a:c}
 function vxLocal(o,list){o.updateMatrixWorld(true);const ry=o.rotation.y,v=new V3();for(const [k,lx,ly,lz,sx,sy,sz,c,rx] of list){v.set(lx,ly,lz);o.localToWorld(v);vxPush(k,v.x,v.y,v.z,sx,sy,sz,ry,c,rx||0)}}
 function vxFlush(){VX.dirty=false;const d=new THREE.Object3D();d.rotation.order='YXZ';const cc=new THREE.Color();for(const k in VXM){const L=VX[k];if(!L.length)continue;const im=new THREE.InstancedMesh(VXG,VXM[k],L.length);L.forEach((e,i)=>{d.position.set(e[0],e[1],e[2]);d.scale.set(e[3],e[4],e[5]);d.rotation.set(e[8],e[6],0);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,cc.set(col(e[7])))});im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;world.add(im);VX[k]=[]}}
@@ -1900,7 +1914,11 @@ function camStep(cam,i,aspect,dt){cam.aspect=aspect;cam.updateProjectionMatrix()
   else if(/^(count|race|rfin|drive)$/.test(state)){let sv=camH;if(NETCAM()){cam.userData.hs=[humans[i]];camH=cam.userData.ch===undefined?null:cam.userData.ch}else cam.userData.hs=null;const rc=raceCam(cam,dt);if(NETCAM()){cam.userData.ch=camH;camH=sv}t=rc.t;o=rc.o}
   else{let k=cam.aspect<1?1.45:1,p=(NETCAM()?humans[i]:humans[0])||players[0],cx=p.x,cz=p.z;if(humans.length>1&&!NETCAM()){const q=humans[1];cx=(p.x+q.x)/2;cz=(p.z+q.z)/2;const sx=Math.abs(p.x-q.x)/Math.max(.6,cam.aspect),sz=Math.abs(p.z-q.z);k*=clamp(1+Math.max(sx,sz*1.2)/20,1,2.8)}k*=clamp((p.obj.userData.fl||5)/5,.85,1.45);t=new V3(cx,p.elev||0,cz-1.5);o=new V3(0,15*k,15*k)}
   const tp=t.clone().add(o);if(/^(count|race|rfin|drive)$/.test(state)&&camMode!==2)camClear(t,tp);const f=(snap||(camMode===2&&humans.length<2&&/^(count|race|rfin|drive)$/.test(state)))?1:1-Math.exp(-3*dt);cam.position.lerp(tp,f);cam.userData.look.lerp(t,f);cam.lookAt(cam.userData.look);}
-function frame(now){requestAnimationFrame(frame);if(VX.dirty)try{vxFlush()}catch(e){VX.dirty=false};if(NET.gv){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(state==='menu')try{vpFrame(dt)}catch(e){};
+let SNOW=null;function snowInit(){if(!window.XMAS)return;const N=LOWP?1300:2600,g=new THREE.BufferGeometry(),a=new Float32Array(N*3);for(let i=0;i<N;i++){a[i*3]=(Math.random()-.5)*80;a[i*3+1]=Math.random()*30;a[i*3+2]=(Math.random()-.5)*80}g.setAttribute('position',new THREE.BufferAttribute(a,3));
+ const tx=new THREE.CanvasTexture(cv(32,32,(x)=>{const r=x.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,32,32)}));
+ SNOW=new THREE.Points(g,new THREE.PointsMaterial({map:tx,size:.6,transparent:true,depthWrite:false,opacity:.9}));SNOW.frustumCulled=false;scene.add(SNOW)}
+function snowStep(dt){if(!SNOW)return;const c=cams[0].userData.look||cams[0].position,a=SNOW.geometry.attributes.position,A=a.array;SNOW.position.set(Math.round(c.x/80)*0,0,0);for(let i=0;i<A.length;i+=3){A[i+1]-=dt*(1.6+(i%7)*.15);A[i]+=Math.sin(T+i)*dt*.3;if(A[i+1]<(c.y||0)-1){A[i+1]=(c.y||0)+26;A[i]=c.x+(Math.random()-.5)*80;A[i+2]=c.z+(Math.random()-.5)*80}if(Math.abs(A[i]-c.x)>42)A[i]=c.x+(Math.random()-.5)*80;if(Math.abs(A[i+2]-c.z)>42)A[i+2]=c.z+(Math.random()-.5)*80}a.needsUpdate=true}
+function frame(now){requestAnimationFrame(frame);if(VX.dirty)try{vxFlush()}catch(e){VX.dirty=false};if(window.XMAS){if(!SNOW)try{snowInit()}catch(e){window.XMAS=false}try{snowStep(Math.min(.05,(now-last)/1000))}catch(e){}}if(NET.gv){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(state==='menu')try{vpFrame(dt)}catch(e){};
  beaconM.emissiveIntensity=Math.sin(T*9)>0?2.2:.2;glowM.opacity=Math.sin(T*9)>0?.9:.05;waterT.offset.x=T*.01;waterT.offset.y=T*.03;
  for(const c of clouds){c.position.x+=dt*.8;if(c.position.x>110)c.position.x=-110}
  for(const c of cranes){c.top.rotation.y=c.ph+Math.sin(T*.12+c.ph)*1.3;const tx=6+Math.sin(T*.2+c.ph)*2.5;c.tr.position.x=tx;const L=4+Math.sin(T*.25+c.ph)*2;c.cb.scale.y=L;c.cb.position.y=-L/2;c.hk.position.y=-L-.2}
