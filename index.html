@@ -274,7 +274,7 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks <span id="ver">v57</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v58</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -444,7 +444,18 @@ const sfx={
 let lastSay=0;
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 let BV=null,BVn=0;function bestVoice(ss){const vs=ss.getVoices();if(BV&&vs.length===BVn)return BV;BVn=vs.length;const us=vs.filter(v=>/^en[-_]US/i.test(v.lang)),en=vs.filter(v=>/^en/i.test(v.lang));const sc=v=>(/premium|enhanced|natural|neural|online/i.test(v.name)?4:0)+(/samantha|ava|allison|susan|aria|jenny|google us english|zira|joanna|salli/i.test(v.name)?3:0)+(v.localService?1:0)-(/compact|novelty|whisper|bad news|bells|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble|boing/i.test(v.name)?10:0);BV=(us.length?us:en).slice().sort((a,b)=>sc(b)-sc(a))[0]||null;return BV}
-function say(t,force){if(muted)return;try{const ss=window.speechSynthesis;if(!ss)return;const v=bestVoice(ss);const n=performance.now();if(!force&&n-lastSay<2500)return;lastSay=n;window.__sayT=n;sayUntil=n+3200;const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=.9;u.pitch=1.05;u.volume=1;if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>ss.speak(u),60)}else ss.speak(u);if(ss.paused)ss.resume()}catch(e){}}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let sayStart=0;
+function say(t,force){if(muted||!t)return;try{const ss=window.speechSynthesis;if(!ss)return;const n=performance.now();if(!force&&n-lastSay<2500)return;lastSay=n;window.__sayT=n;sayUntil=n+3200;
+ const u=new SpeechSynthesisUtterance(String(t));u.lang='en-US';u.rate=IOS?.95:.9;u.pitch=1.05;u.volume=1;
+ /* iPhone: let iOS pick its own installed US voice (a listed but not downloaded voice is silent) */
+ if(!IOS){const v=bestVoice(ss);if(v){u.voice=v;u.lang=v.lang}}
+ if(ss.paused)ss.resume();
+ const busy=ss.speaking||ss.pending;
+ if(busy&&n-sayStart>9000){ss.cancel()} /* unstick a frozen queue */
+ else if(busy){ss.cancel()}
+ let st=0;u.onstart=()=>{st=1};sayStart=n;ss.speak(u);
+ if(IOS)setTimeout(()=>{try{if(!st&&!ss.speaking){ss.cancel();const u2=new SpeechSynthesisUtterance(String(t));u2.lang='en-US';u2.rate=u.rate;u2.pitch=u.pitch;ss.speak(u2)}}catch(e){}},400)
+}catch(e){}}
 try{speechSynthesis.getVoices()}catch(e){}
 const sndIcon=()=>{$('#snd').innerHTML=muted?'<svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>':'<svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>'};
 
@@ -2249,20 +2260,21 @@ const MG=(()=>{
  function gJobs(){round++;if(G2()&&round%2===0)return gJobs2();const k=G2()?4:round<3?2:3,ch=shuf(TR).slice(0,k),t=R(k),tg=ch[t];Q(`Who ${tg[2]}?`);talk(`Which truck ${tg[2]}?`);
   A().innerHTML=`<div class="mgRow">${ch.map((x,i)=>`<button class="mgBtn" data-j="${i}">${pic(x[0])}<small>${x[1]}</small></button>`).join('')}</div>`;
   A().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const i=+b.dataset.j;if(i===t){b.classList.add('ok');win(gJobs,`Yes! The ${tg[1].toLowerCase()} ${tg[2]}!`)}else{b.classList.add('no');oops();talk(`That is the ${ch[i][1].toLowerCase()}. It ${ch[i][2]}. Try again!`);miss1(A().querySelector(`[data-j="${t}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
- function gJobs2(){const ch=shuf(TR).slice(0,3),tg=ch[0],opts=shuf(ch);Q(`What does the ${tg[1].toLowerCase()} do?`);talk(`What does the ${tg[1].toLowerCase()} do?`);
+ function gJobs2(){const ch=shuf(TR).slice(0,3),tg=ch[0],opts=shuf(ch);Q(`What does the ${tg[1].toLowerCase()} do?`);talk(`What does the ${tg[1].toLowerCase()} do? `+opts.map(x=>'It '+x[2]).join('? Or, ')+'?');
   A().innerHTML=`<div class="mgBtn" style="pointer-events:none">${pic(tg[0])}<small>${tg[1]}</small></div><div class="mgRow" style="flex-direction:column;align-items:stretch;width:min(92vw,520px)">${opts.map((x,i)=>`<button class="mgBtn" data-j2="${i}" style="font-size:clamp(18px,4.6vw,26px)">It ${x[2]}.</button>`).join('')}</div>`;
-  A().querySelectorAll('[data-j2]').forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.j2];talk(`It ${x[2]}.`);if(x===tg){b.classList.add('ok');win(gJobs,`Yes! The ${tg[1].toLowerCase()} ${tg[2]}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-j2="${opts.indexOf(tg)}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
+  A().querySelectorAll('[data-j2]').forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.j2];if(x!==tg)talk(`It ${x[2]}? Try again!`);if(x===tg){b.classList.add('ok');win(gJobs,`Yes! The ${tg[1].toLowerCase()} ${tg[2]}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-j2="${opts.indexOf(tg)}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
  /* --- 5. Truck Quiz --- */
  const QZ1=[['Which truck has a big drum that spins?',4,[0,2]],['Which truck has a long arm and a bucket?',1,[0,6]],['Which truck has a big blade in front?',2,[3,4]],['Which truck has a hook to lift things?',3,[0,6]],['Which truck tips up to dump sand?',0,[3,1]],['Which truck has a big heavy roller?',6,[4,1]],['Which truck has a big scoop in front?',5,[3,6]],['Which truck makes the road flat?',6,[0,3]],['Which truck carries concrete?',4,[1,6]],['Which truck is the tallest?',3,[6,0]]];
  const QZ2=[['What does a mixer truck carry?','concrete',['milk','balloons']],['Why do workers wear helmets?','to keep their heads safe',['to look tall','to stay warm']],['What color is a traffic cone?','orange',['purple','black']],['Which one is heavier?','a bulldozer',['a bicycle','a kitten']],['What do we use to build a wall?','bricks',['ice cream','paper']],['What does an excavator dig?','big holes',['clouds','cakes']],['Where does the dump truck take the sand?','to the building site',['to the moon','into the sea']],['What does the motor grader do?','it smooths the road',['it sings songs','it flies']],['Why does a truck beep when it backs up?','to warn people',['to sing','to sleep']],['What does a crane lift?','heavy things',['the sun','rain']],['What do workers wear to be seen?','a bright vest',['pajamas','a cape']],['What does a road roller press down?','the new road',['the trees','the sky']],['How does a bulldozer move dirt?','it pushes it',['it eats it','it throws it']],['What goes in the back of a dump truck?','rocks and sand',['fish','beds']]];
  let qzLast=-1;
- function gQuiz(){round++;const two=G2();const bank=two?QZ2:QZ1;let k;do{k=R(bank.length)}while(k===qzLast&&bank.length>1);qzLast=k;const q=bank[k];Q(q[0]);talk(q[0]);
-  if(!two){const ids=shuf([q[1],...q[2]]),tr=ids.map(i=>TR.find(x=>x[0]===i)||TR[0]);
+ function gQuiz(){round++;const two=G2();const bank=two?QZ2:QZ1;let k;do{k=R(bank.length)}while(k===qzLast&&bank.length>1);qzLast=k;const q=bank[k];Q(q[0]);
+  const orl=a=>a.slice(0,-1).join(', ')+', or '+a[a.length-1];
+  if(!two){const ids=shuf([q[1],...q[2]]),tr=ids.map(i=>TR.find(x=>x[0]===i)||TR[0]);talk(q[0]+' '+orl(tr.map(x=>'the '+x[1].toLowerCase()))+'?');
    A().innerHTML=`<div class="mgRow">${tr.map((x,i)=>`<button class="mgBtn" data-qz="${i}">${pic(x[0])}<small>${x[1]}</small></button>`).join('')}</div>`;
-   A().querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{const x=tr[+b.dataset.qz];talk(x[1]);if(x[0]===q[1]){b.classList.add('ok');win(gQuiz,`Yes! The ${x[1].toLowerCase()}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-qz="${ids.indexOf(q[1])}"]`));setTimeout(()=>b.classList.remove('no'),400)}});return}
-  const op=shuf([q[1],...q[2]]);
+   A().querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{const x=tr[+b.dataset.qz];if(x[0]!==q[1])talk(x[1]);if(x[0]===q[1]){b.classList.add('ok');win(gQuiz,`Yes! The ${x[1].toLowerCase()}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-qz="${ids.indexOf(q[1])}"]`));setTimeout(()=>b.classList.remove('no'),400)}});return}
+  const op=shuf([q[1],...q[2]]);talk(q[0]+' '+orl(op)+'?');
   A().innerHTML=`<div class="mgItem">🤔</div><div class="mgRow" style="flex-direction:column;align-items:stretch;width:min(92vw,520px)">${op.map((x,i)=>`<button class="mgBtn" data-qz="${i}" style="font-size:clamp(18px,4.8vw,28px)">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`;
-  A().querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{const x=op[+b.dataset.qz];talk(x);if(x===q[1]){b.classList.add('ok');win(gQuiz,`Yes! ${x[0].toUpperCase()+x.slice(1)}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-qz="${op.indexOf(q[1])}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
+  A().querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{const x=op[+b.dataset.qz];if(x!==q[1])talk(x+'? Try again!');if(x===q[1]){b.classList.add('ok');win(gQuiz,`Yes! ${x[0].toUpperCase()+x.slice(1)}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-qz="${op.indexOf(q[1])}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
  /* --- 6. Tools & Safety --- */
  const TL=[['hammer','🔨','We hit nails with it.'],['wrench','🔧','We turn bolts with it.'],['saw','🪚','We cut wood with it.'],['screwdriver','🪛','We turn screws with it.'],['helmet','⛑️','It keeps your head safe.'],['safety vest','🦺','It helps people see you.'],['ladder','🪜','We climb up high with it.'],['brick','🧱','We build walls with it.'],['pickaxe','⛏️','We break hard rocks with it.'],['bucket','🪣','We carry water in it.'],['rope','🪢','We tie and pull with it.'],['nut and bolt','🔩','They hold metal parts together.'],['wheel','🛞','It rolls and makes the truck go.'],['hook','🪝','The crane lifts things with it.'],['magnet','🧲','It picks up metal.'],['barrier','🚧','It says: stop, do not go here!']];
  let tlLast=-1;
