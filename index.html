@@ -229,7 +229,7 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks <span id="ver">v52</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v53</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -552,9 +552,12 @@ const paint=c=>{const k='p'+c;return MC[k]||(MC[k]=LOWP?mat(c,.3,.1):new THREE.M
 const vScale=()=>S.game==='build'?.88:.7;
 /* real lengths in metres, same order as VEH */
 const REALM=[8.5,9.5,6,12,9,8,6,4.5,4.6,12,2.2,9,6,4.9,9,11,1.8];
+const REALW=[2.9,3.2,3.9,3.0,2.9,3.2,2.6,2.1,2.1,2.9,.95,2.9,2.4,2.1,3.0,2.8,.8];
+const REALH=[3.4,4.0,3.5,4.0,3.95,3.6,3.1,1.5,1.65,3.2,1.65,3.4,2.8,1.75,3.5,3.1,1.6];
 const sizeK=()=>S.game==='drive'?1:S.game==='race'?.55:.6;
-function fitV(o,vi){const ud=o.userData,ao=ud.ao;if(ao)o.remove(ao);o.scale.setScalar(1);const bb=new THREE.Box3().setFromObject(o),L=Math.max(.5,bb.max.z-bb.min.z);if(ao)o.add(ao);const fl=sizeK()*(REALM[vi]||5),k=fl/L;o.scale.setScalar(k);ud.sz=k;ud.fl=fl;return o}
+function fitV(o,vi){const ud=o.userData,ao=ud.ao;if(ao)o.remove(ao);o.scale.setScalar(1);const bb=new THREE.Box3().setFromObject(o),L=Math.max(.5,bb.max.z-bb.min.z),Wd=Math.max(.2,bb.max.x-bb.min.x),Ht=Math.max(.2,bb.max.y-bb.min.y);if(ao)o.add(ao);const K=sizeK(),k=Math.min(K*(REALM[vi]||5)/L,K*(REALW[vi]||2.6)/Wd,K*(REALH[vi]||3.4)/Ht),fl=L*k;o.scale.setScalar(k);ud.sz=k;ud.fl=fl;return o}
 const PR=(a,b)=>((a.obj.userData.fl||4)+(b.obj.userData.fl||4))*.25;
+const THREAL={car:1.5,taxi:1.65,bus:3.2,truck:3.4,coach:3.6,moto:1.65,bike:1.75,cyclo:1.8,amb:2.8,police:1.75},TWREAL={car:2.1,taxi:2.1,bus:2.9,truck:2.9,coach:2.9,moto:.95,bike:.8,cyclo:1.2,amb:2.4,police:2.1};
 const TREAL={car:4.5,taxi:4.6,bus:12,truck:9,coach:12,moto:1.9,bike:1.7,cyclo:2.4,amb:6,police:4.9};
 const tailM=new THREE.MeshStandardMaterial({color:col(0xff2a2a),emissive:col(0xff1a1a),emissiveIntensity:1.2});
 /* head and tail lights for real 3D models */
@@ -612,8 +615,8 @@ function makeVehicle(vi,tc,body){
  }else if(vi===3){
   rbx(1.7,.36,3.8,.08,GREY,0,.75,0,g);mesh(new THREE.BoxGeometry(1.9,.22,.06),tmat('haz'),0,.6,-1.95,g);[1.2,-.6,-1.4].forEach((z,k)=>[-1,1].forEach(s=>{truckWheel(g,ud,s*.9,z,.55,k>0);fender(g,s*.9,z,.55,DARK)}));cabOver(g,ud,b,dk,tc,1.5);
   [-1,1].forEach(s=>{bx(.5,.18,.25,0xffc21a,s*1,.85,-1.85,g);cy(.1,.1,.6,DARK,s*1.2,.45,-1.85,g,8);bx(.4,.06,.4,DARK,s*1.2,.12,-1.85,g)});
-  cy(.6,.7,.5,b,0,1.2,-.5,g);const bm=new THREE.Group();bm.position.set(0,1.5,-.5);bm.rotation.x=.75;g.add(bm);rbx(.44,.48,3.6,.1,b,0,0,-1.8,bm);mesh(new THREE.BoxGeometry(.02,.26,.9),tmat('haz'),.23,0,-.5,bm);mesh(new THREE.BoxGeometry(.02,.26,.9),tmat('haz'),-.23,0,-.5,bm);bx(.44,.1,3.6,tc,0,.26,-1.8,bm);bx(.34,.34,1.6,GREY,0,0,-3.3,bm);cy(.1,.1,1.6,CHROME,0,-.35,-.9,bm,8).rotation.x=PI/2+.3;
-  const hk=new THREE.Group();hk.position.set(0,0,-3.6);hk.rotation.x=-.75;bm.add(hk);cy(.14,.14,.3,DARK,0,0,0,hk,10).rotation.z=PI/2;
+  cy(.6,.7,.5,b,0,1.2,-.5,g);const bm=new THREE.Group();bm.position.set(0,1.5,-.5);bm.rotation.x=.3;g.add(bm);rbx(.44,.48,3.6,.1,b,0,0,-1.8,bm);mesh(new THREE.BoxGeometry(.02,.26,.9),tmat('haz'),.23,0,-.5,bm);mesh(new THREE.BoxGeometry(.02,.26,.9),tmat('haz'),-.23,0,-.5,bm);bx(.44,.1,3.6,tc,0,.26,-1.8,bm);bx(.34,.34,1.6,GREY,0,0,-3.3,bm);cy(.1,.1,1.6,CHROME,0,-.35,-.9,bm,8).rotation.x=PI/2+.3;
+  const hk=new THREE.Group();hk.position.set(0,0,-3.6);hk.rotation.x=-.3;bm.add(hk);cy(.14,.14,.3,DARK,0,0,0,hk,10).rotation.z=PI/2;
   ud.cable=bx(.04,1.2,.04,0x222222,0,-.6,0,hk);const pl=new THREE.Group();pl.position.y=-1.25;hk.add(pl);ud.pl=pl;
   cy(.12,.12,.25,0xef3b5a,0,.2,0,pl,8);mesh(new THREE.BoxGeometry(1,.1,1),tmat('wood'),0,0,0,pl);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>{const l=bx(.02,.7,.02,0x333333,a*.22,.3,c*.22,pl);l.rotation.z=a*.6;l.rotation.x=-c*.6});
   ud.anchor.position.set(0,.02,0);pl.add(ud.anchor);ud.hook=hk;
@@ -977,7 +980,7 @@ function makeWorker(vest,helmet){const g=new THREE.Group(),ud={legs:[],arms:[]};
  [-1,1].forEach(s=>{const pv=new THREE.Group();pv.position.set(s*.31,1.12,0);g.add(pv);bx(.13,.48,.14,vest,0,-.22,0,pv);bx(.12,.12,.12,SKIN,0,-.5,0,pv);ud.arms.push(pv)});
  sph(.17,SKIN,0,1.36,0,g);[-1,1].forEach(s=>bx(.04,.05,.02,0x222222,s*.06,1.38,.165,g));bx(.08,.025,.02,0xb5523b,0,1.29,.16,g);
  mesh(new THREE.SphereGeometry(.2,14,8,0,PI*2,0,PI/2),helmet,0,1.42,0,g);cy(.25,.25,.03,helmet,0,1.42,.04,g,14);
- if(window.XMAS){cone(.21,.42,0xd62828,0,1.68,0,g,10);cy(.22,.22,.07,0xffffff,0,1.48,0,g,12);sph(.06,0xffffff,0,1.91,0,g,8,6)}g.scale.setScalar(1.35*sizeK()*1.75/2.21);return g}
+ if(window.XMAS){cone(.21,.42,0xd62828,0,1.68,0,g,10);cy(.22,.22,.07,0xffffff,0,1.48,0,g,12);sph(.06,0xffffff,0,1.91,0,g,8,6)}g.scale.setScalar(sizeK()*1.75/2.21);return g}
 function towerCrane(x,z,h=13){const g=new THREE.Group(),Y=0xf5b800;g.position.set(x,0,z);world.add(g);mesh(new THREE.BoxGeometry(2.4,.6,2.4),tmat('conc'),0,.3,0,g);
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>bx(.12,h,.12,Y,a*.45,h/2,c*.45,g));
  for(let y=.6;y<h;y+=1.2){[[0,.45,0],[0,-.45,0]].forEach(([a,c])=>bx(.9,.07,.07,Y,0,y,c,g));[.45,-.45].forEach(a=>bx(.07,.07,.9,Y,a,y,0,g));[[.45,0],[-.45,0]].forEach(([a])=>{const d=bx(.06,1.5,.06,Y,a,y+.6,0,g);d.rotation.x=.64});[.45,-.45].forEach(c=>{const d=bx(.06,1.5,.06,Y,0,y+.6,c,g);d.rotation.z=.64})}
@@ -1613,7 +1616,7 @@ function buildDrive(){
   const CC=[0xef3b5a,0x2f7cf6,0xffffff,0x22b573,0xffc21a,0xff7a1a,0x9b6bff,0x5cc8ff,0xff6fa5,0x3a3e44,0xc0c6ce];
   for(let i=24,k=0;i<RN-10;i+=34,k++){if(inFerryGap(i))continue;const d=k%2?-1:1;let kind=pick();const zk=zoneAt(i).k;if(kind==='cyclo'&&!['city','lmk','tall','river'].includes(zk))kind='moto';if(zk==='tunnel'&&(kind==='bike'||kind==='cyclo'))kind='car';
    const col_=kind==='taxi'?0xffffff:kind==='bus'?0x22b573:kind==='amb'?0xffffff:kind==='police'?0xf2f4f7:kind==='coach'?[0x2f7cf6,0xef3b5a,0xffffff][k%3]:CC[Math.floor(R2()*CC.length)];
-   const c=makeTraffic(kind,col_);{const ao=c.children.find(x=>x.material===aoM);if(ao)c.remove(ao);const L=new THREE.Box3().setFromObject(c).getSize(new V3()).z;if(ao)c.add(ao);c.scale.setScalar(TREAL[kind]?TREAL[kind]/Math.max(.5,L):.82)}world.add(c);const cls=kind==='moto'?1:kind==='bike'||kind==='cyclo'?2:0,lat=d*(cls===1?3.05:cls===2?3.55:1.9),base={moto:6.5,car:6.5,taxi:6.5,bus:4.6,truck:5,coach:5.6,bike:2.8,cyclo:2.2,amb:7,police:7}[kind];
+   const c=makeTraffic(kind,col_);{const ao=c.children.find(x=>x.material===aoM);if(ao)c.remove(ao);const SZ=new THREE.Box3().setFromObject(c).getSize(new V3()),L=SZ.z;if(ao)c.add(ao);c.scale.setScalar(TREAL[kind]?Math.min(TREAL[kind]/Math.max(.5,L),(THREAL[kind]||3.4)/Math.max(.2,SZ.y),(TWREAL[kind]||2.6)/Math.max(.2,SZ.x)):.82)}world.add(c);const cls=kind==='moto'?1:kind==='bike'||kind==='cyclo'?2:0,lat=d*(cls===1?3.05:cls===2?3.55:1.9),base={moto:6.5,car:6.5,taxi:6.5,bus:4.6,truck:5,coach:5.6,bike:2.8,cyclo:2.2,amb:7,police:7}[kind];
    DCARS.push({c,ci:i,dir:d,lat,spd:0,max:base+R2()*1.2,cls,rad:{bus:3.2,coach:3.2,truck:3,moto:1.3,bike:1.2,cyclo:1.6}[kind]||2.3,len:c.userData.len||3.8})}}
  // clouds
  for(let i=0;i<14*GS/360;i++){const g=new THREE.Group();g.position.set(rnd(-GS*.4,GS*.4),rnd(32,42),rnd(-GS*.4,GS*.4));for(let k=0;k<4;k++){const c=sph(2+Math.random()*2,mat(0xffffff,1),k*2.4-4,Math.random()*1.2,Math.random()*1.5,g,10,8);c.castShadow=false}world.add(g);clouds.push(g)}
@@ -1872,7 +1875,7 @@ function vehVisual(p,dt,t){const ud=p.obj.userData,a=p.act,k=a?Math.min(1,a.t/a.
  if(ud.bed)ud.bed.rotation.x=dump?-1*Math.min(1,s*1.6):0;
  if(ud.arm){ud.arm.rotation.x=ud.armBase+Math.sin(t*2+p.i)*.03+(scoop?.45*s:0)-(dump?.4*s:0)-p.jig*.05;ud.bucket.rotation.x=ud.bucketBase+(dump?1.9*Math.min(1,s*1.5):0)-(scoop?.6*s:0);ud.turret.rotation.y=dump?.5*s:Math.sin(t*.7+p.i)*.03}
  if(ud.rack){ud.rack.rotation.x=dump?.8*Math.min(1,s*1.5):0;ud.blade.position.y=dump?-.15*s:scoop?-.2*s:0}
- if(ud.pl){const d=(dump?1.5:scoop?.9:0)*s;ud.pl.position.y=-1.25-d;ud.cable.scale.y=(1.2+d)/1.2;ud.cable.position.y=-(1.2+d)/2;ud.hook.rotation.x=-.75+Math.sin(t*3)*.07*Math.min(1,Math.abs(p.spd)/3)-p.acc*.004}
+ if(ud.pl){const d=(dump?1.0:scoop?.6:0)*s;ud.pl.position.y=-1.25-d;ud.cable.scale.y=(1.2+d)/1.2;ud.cable.position.y=-(1.2+d)/2;ud.hook.rotation.x=-.3+Math.sin(t*3)*.07*Math.min(1,Math.abs(p.spd)/3)-p.acc*.004}
  // anchor cargo jiggle
  ud.anchor.children.forEach((m,i)=>{m.position.y=.2+(i>>2)*.45+Math.abs(Math.sin(t*15+i))*.03*Math.min(1,Math.abs(p.spd)/4)});
  let tp=clamp(-p.acc*.006,-.07,.07)+(dump&&p.vi===0?.03*s:0),tr=clamp(p.turn*p.spd*.006,-.08,.08);
