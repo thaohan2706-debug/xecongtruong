@@ -274,7 +274,7 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks <span id="ver">v56</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v57</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -291,6 +291,9 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
         <button class="opt" data-mg="sort"><span style="font-size:44px">🟥</span>Sort the Materials<small>Colors and shapes</small></button>
         <button class="opt" data-mg="jobs"><span style="font-size:44px">🦺</span>Truck Jobs<small>Who digs? Who lifts?</small></button>
         <button class="opt" data-mg="words"><span style="font-size:44px">🔤</span>Truck Words<small>Spell DIG, SAND, CRANE</small></button>
+        <button class="opt" data-mg="quiz"><span style="font-size:44px">❓</span>Truck Quiz<small>Questions about trucks</small></button>
+        <button class="opt" data-mg="tools"><span style="font-size:44px">🔨</span>Tools &amp; Safety<small>Hammer, helmet, ladder</small></button>
+        <button class="opt" data-mg="spot"><span style="font-size:44px">👀</span>Spot the Truck<small>Tap it as it drives by</small></button>
         <button class="opt" data-mg="book"><span style="font-size:44px">🏅</span>My Stickers<small>Win a sticker every 5 stars</small></button>
         <button class="opt" data-mg="parent"><span style="font-size:44px">👪</span>Parents<small>Daily play time</small></button>
       </div>
@@ -2249,6 +2252,34 @@ const MG=(()=>{
  function gJobs2(){const ch=shuf(TR).slice(0,3),tg=ch[0],opts=shuf(ch);Q(`What does the ${tg[1].toLowerCase()} do?`);talk(`What does the ${tg[1].toLowerCase()} do?`);
   A().innerHTML=`<div class="mgBtn" style="pointer-events:none">${pic(tg[0])}<small>${tg[1]}</small></div><div class="mgRow" style="flex-direction:column;align-items:stretch;width:min(92vw,520px)">${opts.map((x,i)=>`<button class="mgBtn" data-j2="${i}" style="font-size:clamp(18px,4.6vw,26px)">It ${x[2]}.</button>`).join('')}</div>`;
   A().querySelectorAll('[data-j2]').forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.j2];talk(`It ${x[2]}.`);if(x===tg){b.classList.add('ok');win(gJobs,`Yes! The ${tg[1].toLowerCase()} ${tg[2]}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-j2="${opts.indexOf(tg)}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
+ /* --- 5. Truck Quiz --- */
+ const QZ1=[['Which truck has a big drum that spins?',4,[0,2]],['Which truck has a long arm and a bucket?',1,[0,6]],['Which truck has a big blade in front?',2,[3,4]],['Which truck has a hook to lift things?',3,[0,6]],['Which truck tips up to dump sand?',0,[3,1]],['Which truck has a big heavy roller?',6,[4,1]],['Which truck has a big scoop in front?',5,[3,6]],['Which truck makes the road flat?',6,[0,3]],['Which truck carries concrete?',4,[1,6]],['Which truck is the tallest?',3,[6,0]]];
+ const QZ2=[['What does a mixer truck carry?','concrete',['milk','balloons']],['Why do workers wear helmets?','to keep their heads safe',['to look tall','to stay warm']],['What color is a traffic cone?','orange',['purple','black']],['Which one is heavier?','a bulldozer',['a bicycle','a kitten']],['What do we use to build a wall?','bricks',['ice cream','paper']],['What does an excavator dig?','big holes',['clouds','cakes']],['Where does the dump truck take the sand?','to the building site',['to the moon','into the sea']],['What does the motor grader do?','it smooths the road',['it sings songs','it flies']],['Why does a truck beep when it backs up?','to warn people',['to sing','to sleep']],['What does a crane lift?','heavy things',['the sun','rain']],['What do workers wear to be seen?','a bright vest',['pajamas','a cape']],['What does a road roller press down?','the new road',['the trees','the sky']],['How does a bulldozer move dirt?','it pushes it',['it eats it','it throws it']],['What goes in the back of a dump truck?','rocks and sand',['fish','beds']]];
+ let qzLast=-1;
+ function gQuiz(){round++;const two=G2();const bank=two?QZ2:QZ1;let k;do{k=R(bank.length)}while(k===qzLast&&bank.length>1);qzLast=k;const q=bank[k];Q(q[0]);talk(q[0]);
+  if(!two){const ids=shuf([q[1],...q[2]]),tr=ids.map(i=>TR.find(x=>x[0]===i)||TR[0]);
+   A().innerHTML=`<div class="mgRow">${tr.map((x,i)=>`<button class="mgBtn" data-qz="${i}">${pic(x[0])}<small>${x[1]}</small></button>`).join('')}</div>`;
+   A().querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{const x=tr[+b.dataset.qz];talk(x[1]);if(x[0]===q[1]){b.classList.add('ok');win(gQuiz,`Yes! The ${x[1].toLowerCase()}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-qz="${ids.indexOf(q[1])}"]`));setTimeout(()=>b.classList.remove('no'),400)}});return}
+  const op=shuf([q[1],...q[2]]);
+  A().innerHTML=`<div class="mgItem">🤔</div><div class="mgRow" style="flex-direction:column;align-items:stretch;width:min(92vw,520px)">${op.map((x,i)=>`<button class="mgBtn" data-qz="${i}" style="font-size:clamp(18px,4.8vw,28px)">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`;
+  A().querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{const x=op[+b.dataset.qz];talk(x);if(x===q[1]){b.classList.add('ok');win(gQuiz,`Yes! ${x[0].toUpperCase()+x.slice(1)}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-qz="${op.indexOf(q[1])}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
+ /* --- 6. Tools & Safety --- */
+ const TL=[['hammer','🔨','We hit nails with it.'],['wrench','🔧','We turn bolts with it.'],['saw','🪚','We cut wood with it.'],['screwdriver','🪛','We turn screws with it.'],['helmet','⛑️','It keeps your head safe.'],['safety vest','🦺','It helps people see you.'],['ladder','🪜','We climb up high with it.'],['brick','🧱','We build walls with it.'],['pickaxe','⛏️','We break hard rocks with it.'],['bucket','🪣','We carry water in it.'],['rope','🪢','We tie and pull with it.'],['nut and bolt','🔩','They hold metal parts together.'],['wheel','🛞','It rolls and makes the truck go.'],['hook','🪝','The crane lifts things with it.'],['magnet','🧲','It picks up metal.'],['barrier','🚧','It says: stop, do not go here!']];
+ let tlLast=-1;
+ function gTools(){round++;const two=G2(),n=two?4:round<3?3:4;let tg;do{tg=TL[R(TL.length)]}while(TL.indexOf(tg)===tlLast);tlLast=TL.indexOf(tg);const ch=shuf([tg,...shuf(TL.filter(x=>x!==tg)).slice(0,n-1)]);
+  const qq=two?tg[2]+' What is it?':`Find the ${tg[0]}!`;Q(qq);talk(qq);
+  A().innerHTML=`<div class="mgRow">${ch.map((x,i)=>`<button class="mgBtn" data-tl="${i}"><span style="font-size:clamp(54px,14vw,90px);line-height:1">${x[1]}</span>${two?'':`<small>${x[0]}</small>`}</button>`).join('')}</div>`;
+  A().querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const x=ch[+b.dataset.tl];if(x===tg){b.classList.add('ok');win(gTools,two?`Yes! It is a ${x[0]}!`:`Yes! The ${x[0]}!`)}else{b.classList.add('no');oops();talk(`That is a ${x[0]}. Try again!`);miss1(A().querySelector(`[data-tl="${ch.indexOf(tg)}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
+ /* --- 7. Spot the Truck: trucks drive by, tap the right one --- */
+ let spT=null;
+ function gSpot(){round++;clearInterval(spT);const two=G2(),tg=TR[R(TR.length)],qq=two?`Tap the truck that ${tg[2]}!`:`Tap the ${tg[1].toLowerCase()}!`;Q(qq);talk(qq);
+  A().innerHTML='<div id="spRoad" style="position:relative;width:100%;flex:1;min-height:220px;overflow:hidden;border-radius:22px;background:linear-gradient(#0000 0 58%,#6b6f78 58% 92%,#0000 92%)"><div style="position:absolute;left:0;right:0;top:74%;border-top:6px dashed #fff8"></div></div>';
+  const road=$m('#spRoad');let n=0,done=false,lastTg=0;const spawn=()=>{if(cur!=='spot'||done||!road.isConnected){clearInterval(spT);return}n++;
+   const x=(n-lastTg>=3||R(3)===0)?tg:shuf(TR.filter(y=>y!==tg))[0];if(x===tg)lastTg=n;const sp=two?5.2:7;const lane=R(2);
+   const b=document.createElement('button');b.className='mgBtn';b.style.cssText=`position:absolute;left:-200px;top:${lane?'62%':'44%'};transform:translateY(-50%);width:clamp(110px,26vw,170px);padding:4px;transition:left ${sp}s linear;z-index:${lane+1}`;b.innerHTML=pic(x[0]);b.querySelector('img')&&(b.querySelector('img').style.width='100%');
+   road.appendChild(b);requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.left='calc(100% + 40px)'));setTimeout(()=>b.remove(),sp*1000+300);
+   b.onclick=()=>{if(done)return;if(x===tg){done=true;clearInterval(spT);b.classList.add('ok');b.style.left=getComputedStyle(b).left;win(gSpot,`Yes! That is the ${tg[1].toLowerCase()}!`)}else{b.classList.add('no');oops();talk(`That is the ${x[1].toLowerCase()}.`);miss++;streak=0}}};
+  spawn();spT=setInterval(spawn,two?1300:1800)}
  /* --- 4. Truck Words --- */
  const WD=[['DIG','🦾'],['SAND','⏳'],['ROCK','🪨'],['DIRT','🟫'],['BRICK','🧱'],['CRANE','🏗️'],['TRUCK','🚚'],['ROAD','🛣️'],['CONE','🚧'],['WOOD','🪵'],['PIPE','🔩'],['HAT','⛑️'],['MIX','🌀'],['LOAD','📦'],['BUILD','🏠'],['DUMP','🚛']];
  const WD2=[['CRANE','🏗️'],['MIXER','🌀'],['BRICK','🧱'],['STONE','🪨'],['GRAVEL','🪨'],['CEMENT','🌀'],['HELMET','⛑️'],['LADDER','🪜'],['SHOVEL','⛏️'],['ROLLER','🛞'],['LOADER','🚜'],['DIGGER','🦾'],['TRUCK','🚚'],['BUILD','🏠'],['BRIDGE','🌉'],['TOWER','🗼'],['WHEEL','🛞'],['HAMMER','🔨']];
@@ -2258,7 +2289,7 @@ const MG=(()=>{
   A().innerHTML=`<div class="mgItem" onclick="say('${word.toLowerCase()}',true)">${w[1]}</div><div class="mgSlots">${word.split('').map(()=>'<span></span>').join('')}</div><div class="mgRow">${tiles.map((c,i)=>`<button class="mgBtn" data-l="${c}" data-i="${i}">${c}</button>`).join('')}</div>`;
   const hint=()=>{const sl=A().querySelectorAll('.mgSlots span');sl.forEach((s,i)=>s.style.borderColor=i===p?'#ef3b5a':'')};hint();
   A().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const c=b.dataset.l;if(p>=word.length)return;talk(c);if(c===word[p]){const s=A().querySelectorAll('.mgSlots span')[p];s.textContent=c;s.classList.add('f');b.classList.add('used');pop();p++;hint();if(p===word.length)setTimeout(()=>win(gWords,`${word.split('').join(', ')}. ${word.toLowerCase()}!`),600)}else{b.classList.add('no');oops();miss1([...A().querySelectorAll('[data-l]')].find(x=>x.dataset.l===word[p]&&!x.classList.contains('used')));setTimeout(()=>b.classList.remove('no'),400)}})}
- const GAMES={count:['Count & Load',gCount],sort:['Sort the Materials',gSort],jobs:['Truck Jobs',gJobs],words:['Truck Words',gWords]};
+ const GAMES={count:['Count & Load',gCount],sort:['Sort the Materials',gSort],jobs:['Truck Jobs',gJobs],words:['Truck Words',gWords],quiz:['Truck Quiz',gQuiz],tools:['Tools & Safety',gTools],spot:['Spot the Truck',gSpot]};
  function open(id){if(restLocked())return showRest();const g=GAMES[id];if(!g)return;cur=id;round=0;miss=0;streak=0;$m('#mgT').textContent=g[0];$m('#mgS').textContent=stars;ov.classList.remove('hidden');try{ac()}catch(e){}g[1]()}
  function close(){cur=null;ov.classList.add('hidden');A().innerHTML='';try{if(typeof fitMenu==='function')fitMenu(1)}catch(e){}}
  const grLab=()=>{const b=$m('#mgGr');if(b)b.textContent=G2()?'📘 Grade 2+':'📗 Grade 1'};grLab();
