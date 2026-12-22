@@ -274,7 +274,7 @@ return{add:add,prog:function(k,f){if(W[k]!==undefined)P[k]=Math.max(P[k],Math.mi
     <div class="stripe"></div>
     <div class="mh">
       <svg width="64" height="52" viewBox="0 0 64 52"><rect x="4" y="18" width="40" height="18" rx="4" fill="#ffc21a"/><rect x="30" y="8" width="16" height="16" rx="3" fill="#ffc21a"/><rect x="33" y="11" width="10" height="7" rx="2" fill="#9fe3ff"/><path d="M44 20 58 8l4 4-12 12z" fill="#ff7a1a"/><circle cx="14" cy="40" r="7" fill="#1d2a44"/><circle cx="36" cy="40" r="7" fill="#1d2a44"/><circle cx="14" cy="40" r="3" fill="#fff"/><circle cx="36" cy="40" r="3" fill="#fff"/></svg>
-      <div><h1>Happy Construction Trucks <span id="ver">v55</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
+      <div><h1>Happy Construction Trucks <span id="ver">v56</span></h1><p><span class="xmasonly">🎄 Merry Christmas! </span>Pick a truck, pick a site, and let’s build!</p></div>
     </div>
     
 
@@ -440,7 +440,8 @@ const sfx={
 };
 let lastSay=0;
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
-function say(t,force){if(muted)return;try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));const n=performance.now();if(!force&&n-lastSay<2500)return;lastSay=n;sayUntil=n+3200;const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=.95;u.pitch=1.2;u.volume=1;if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>ss.speak(u),60)}else ss.speak(u);if(ss.paused)ss.resume()}catch(e){}}
+let BV=null,BVn=0;function bestVoice(ss){const vs=ss.getVoices();if(BV&&vs.length===BVn)return BV;BVn=vs.length;const us=vs.filter(v=>/^en[-_]US/i.test(v.lang)),en=vs.filter(v=>/^en/i.test(v.lang));const sc=v=>(/premium|enhanced|natural|neural|online/i.test(v.name)?4:0)+(/samantha|ava|allison|susan|aria|jenny|google us english|zira|joanna|salli/i.test(v.name)?3:0)+(v.localService?1:0)-(/compact|novelty|whisper|bad news|bells|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble|boing/i.test(v.name)?10:0);BV=(us.length?us:en).slice().sort((a,b)=>sc(b)-sc(a))[0]||null;return BV}
+function say(t,force){if(muted)return;try{const ss=window.speechSynthesis;if(!ss)return;const v=bestVoice(ss);const n=performance.now();if(!force&&n-lastSay<2500)return;lastSay=n;window.__sayT=n;sayUntil=n+3200;const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=.9;u.pitch=1.05;u.volume=1;if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>ss.speak(u),60)}else ss.speak(u);if(ss.paused)ss.resume()}catch(e){}}
 try{speechSynthesis.getVoices()}catch(e){}
 const sndIcon=()=>{$('#snd').innerHTML=muted?'<svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>':'<svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>'};
 
@@ -1710,7 +1711,7 @@ function driveFrame(dt){if(TUNM){const inT=humans.some(p=>TUNR.some(([a,b])=>p.r
 const driveTunnel=p=>p&&S.game==='drive'&&zoneAt(p.ri).k==='tunnel'&&p.off<RW;
 let camLow=0;
 
-const dthumbs={};function dThumb(r){if(dthumbs[r])return dthumbs[r];setRoute(r);const zc={city:'#9aa3ad',lmk:'#c9a27a',tall:'#7fa6cf',over:'#8a8f98',river:'#2f97e0',cable:'#1f6fc0',hwy:'#5a606b',toll:'#ef3b5a',factory:'#b9c0c8',coco:'#3fae49',ferry:'#5cc8ff',country:'#7fcf4e',bridge:'#2f97e0',hill:'#2e7d3a',tunnel:'#5a606b',beach:'#f1dca0',site:'#c79a64'};return dthumbs[r]=cv(320,240,(x,w,h)=>{x.fillStyle='#78bf4a';x.fillRect(0,0,w,h);let mx=1;DRS.forEach(s=>{mx=Math.max(mx,Math.abs(s.x),Math.abs(s.z))});const sc=Math.min(1.3,130/mx),cx=w/2,cy=h/2+4;x.lineCap='round';x.lineWidth=14;for(let i=0;i<DRN;i+=6){const a=DRS[i],b=DRS[(i+6)%DRN];x.strokeStyle=zc[zoneAt(i).k];x.beginPath();x.moveTo(cx+a.x*sc,cy+a.z*sc);x.lineTo(cx+b.x*sc,cy+b.z*sc);x.stroke()}x.lineWidth=4;x.strokeStyle='#43464d';x.beginPath();DRS.forEach((s,k)=>{k?x.lineTo(cx+s.x*sc,cy+s.z*sc):x.moveTo(cx+s.x*sc,cy+s.z*sc)});x.closePath();x.stroke();x.font='22px sans-serif';x.textAlign='center';ROUTES[r].emo.forEach(([e,f])=>{const s=DRS[Math.floor(f*DRN)];x.fillText(e,cx+s.x*sc-s.nx*20,cy+s.z*sc-s.nz*20+8)})}).toDataURL()}
+const dthumbs={};function dThumb(r){if(dthumbs[r])return dthumbs[r];setRoute(r);const zc={city:'#9aa3ad',lmk:'#c9a27a',tall:'#7fa6cf',over:'#8a8f98',river:'#2f97e0',cable:'#1f6fc0',hwy:'#5a606b',toll:'#ef3b5a',factory:'#b9c0c8',coco:'#3fae49',ferry:'#5cc8ff',country:'#7fcf4e',bridge:'#2f97e0',hill:'#2e7d3a',tunnel:'#5a606b',beach:'#f1dca0',site:'#c79a64'};return dthumbs[r]=cv(320,240,(x,w,h)=>{x.fillStyle='#78bf4a';x.fillRect(0,0,w,h);let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;DRS.forEach(s=>{X0=Math.min(X0,s.x);X1=Math.max(X1,s.x);Z0=Math.min(Z0,s.z);Z1=Math.max(Z1,s.z)});const sc=Math.min(1.3,(w-60)/Math.max(1,X1-X0),(h-60)/Math.max(1,Z1-Z0)),cx=w/2-(X0+X1)/2*sc,cy=h/2-(Z0+Z1)/2*sc;x.lineCap='round';x.lineWidth=14;for(let i=0;i<DRN;i+=6){const a=DRS[i],b=DRS[(i+6)%DRN];x.strokeStyle=zc[zoneAt(i).k];x.beginPath();x.moveTo(cx+a.x*sc,cy+a.z*sc);x.lineTo(cx+b.x*sc,cy+b.z*sc);x.stroke()}x.lineWidth=4;x.strokeStyle='#43464d';x.beginPath();DRS.forEach((s,k)=>{k?x.lineTo(cx+s.x*sc,cy+s.z*sc):x.moveTo(cx+s.x*sc,cy+s.z*sc)});x.closePath();x.stroke();x.font='22px sans-serif';x.textAlign='center';ROUTES[r].emo.forEach(([e,f])=>{const s=DRS[Math.floor(f*DRN)];x.fillText(e,cx+s.x*sc-s.nx*20,cy+s.z*sc-s.nz*20+8)})}).toDataURL()}
 const tthumbs=[];const tThumb=i=>tthumbs[i]||(tthumbs[i]=trackThumb(i));
 
 /* ---------- views & HUD ---------- */
@@ -2138,10 +2139,11 @@ $('#gExit').addEventListener('click',()=>{netClose();netMsg('You left the room.'
 /* fit the whole menu on one screen (phone, tablet, computer): scale the card content down instead of scrolling */
 function fitMenu(force){const m=$('#menu');if(!m||m.classList.contains('hidden'))return;const card=m.querySelector('.card'),inn=m.querySelector('.cardin');if(!card||!inn)return;
  const cs=getComputedStyle(m),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-12,st=[...m.querySelectorAll('.step')].map(e=>e.classList.contains('hidden')?0:1).join('');
- const sig=H+'|'+m.clientWidth+'|'+st+'|'+inn.innerHTML.length;if(!force&&sig===fitMenu.sig)return;fitMenu.sig=sig;
+ const sig=H+'|'+m.clientWidth+'|'+st+'|'+inn.innerHTML.length+'|'+inn.scrollHeight;if(!force&&sig===fitMenu.sig)return;fitMenu.sig=sig;
  const setK=k=>{inn.style.width=k<1?(100/k)+'%':'';inn.style.transform=k<1?`scale(${k})`:'';inn.dataset.k=k};
  let best=.35;for(let k=1;k>=.35;k=Math.round((k-.04)*100)/100){setK(k);if(inn.scrollHeight*k<=H){best=k;break}}
- setK(best);card.style.height=Math.ceil(inn.scrollHeight*best)+'px'}
+ setK(best);card.style.height=Math.ceil(inn.scrollHeight*best)+'px';fitMenu.sig=H+'|'+m.clientWidth+'|'+st+'|'+inn.innerHTML.length+'|'+inn.scrollHeight}
+document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')setTimeout(fitMenu,20)},true);
 setInterval(fitMenu,300);addEventListener('resize',()=>setTimeout(()=>fitMenu(1),50));document.addEventListener('click',()=>{setTimeout(fitMenu,30);setTimeout(fitMenu,250)},true);
 function renderMenu(){
  [0,1].forEach(pi=>{if(S.game==='build'&&VEH[S.v[pi]].road)S.v[pi]=pi;$('#vg'+pi).classList.toggle('many',S.game!=='build');$('#vg'+pi).innerHTML=VEH.map((v,i)=>(S.game==='build'&&v.road)?'':`<button class="opt" data-p="${pi}" data-v="${i}" aria-pressed="${S.v[pi]===i}"><img alt="" src="${thumbs[pi][i]}">${v.name}<span class="st">${stat('Fast',v.fast)}${stat('Carry',v.load)}${stat('Reach',v.far)}</span></button>`).join('')});
@@ -2201,14 +2203,14 @@ const MG=(()=>{
  const R=n=>Math.floor(Math.random()*n),shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  const talk=t=>{try{say(t,true)}catch(e){}},beep=(f,d=.12,w='triangle',v=.12,t=0)=>{try{tone(f,d,w,v,t)}catch(e){}};
  const yay=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.18,'triangle',.13,i*.09))},oops=()=>{beep(220,.18,'sine',.1);beep(196,.2,'sine',.1,.12)},pop=()=>beep(700+R(300),.06,'square',.05);
- const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+ const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
  /* construction trucks only: index in VEH, name, job */
  const TR=[[0,'Dump Truck','carries rocks and sand','🚚'],[1,'Excavator','digs big holes','🦾'],[2,'Bulldozer','pushes dirt','🚜'],[3,'Crane Truck','lifts heavy things','🏗️'],[4,'Mixer Truck','mixes concrete','🌀'],[5,'Wheel Loader','scoops and loads','🚜'],[6,'Road Roller','makes the road flat','🛞'],[14,'Motor Grader','smooths the road','🛣️']];
  const pic=i=>{try{const u=(window.__TH||[[]])[0][i];if(u)return `<img alt="" src="${u}">`}catch(e){}const t=TR.find(x=>x[0]===i);return `<span style="font-size:70px">${t?t[3]:'🚚'}</span>`};
  const ST=['🚚','🚜','🏗️','🦺','⛑️','🚧','🧱','🪨','🪵','🔩','🔧','🔨','🪛','🪚','🛞','🚛','🏠','🌉','🏰','🗼','⭐','🌈','🏆','🎉'];
- let stars=LS('mgStars',0),cur=null,round=0,miss=0,streak=0;
+ let grade=LS('mgGrade',1);const G2=()=>grade>=2;let stars=LS('mgStars',0),cur=null,round=0,miss=0,streak=0;
  const miss1=(right)=>{miss++;streak=0;if(miss>=2&&right){right.style.animation='mgPulse .8s 3';right.style.outline='5px solid #ffc21a'}};
- const ov=document.createElement('div');ov.id='mgo';ov.className='hidden';ov.innerHTML='<div class="mgTop"><button id="mgBack">🏠</button><h3 id="mgT">Truck School</h3><span class="mgStar">⭐ <b id="mgS">0</b></span></div><div class="mgQ" id="mgQ"></div><div class="mgArea" id="mgA"></div>';
+ const ov=document.createElement('div');ov.id='mgo';ov.className='hidden';ov.innerHTML='<div class="mgTop"><button id="mgBack">🏠</button><h3 id="mgT">Truck School</h3><button id="mgGr"></button><span class="mgStar">⭐ <b id="mgS">0</b></span></div><div class="mgQ" id="mgQ"></div><div class="mgArea" id="mgA"></div>';
  document.body.appendChild(ov);
  const fx=document.createElement('div');fx.className='mgFx';document.body.appendChild(fx);
  const conf=()=>{for(let i=0;i<26;i++){const e=document.createElement('i');e.textContent=['⭐','🎉','🧱','🚧','✨'][R(5)];e.style.left=R(100)+'vw';e.style.animationDelay=(Math.random()*.6)+'s';fx.appendChild(e);setTimeout(()=>e.remove(),2600)}};
@@ -2217,9 +2219,13 @@ const MG=(()=>{
  function toastStk(e){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.3);z-index:96;background:#fff;border-radius:30px;padding:18px 26px;font:900 26px system-ui;text-align:center;box-shadow:0 10px 30px #0005;transition:transform .35s';d.innerHTML=`<div style="font-size:90px">${e}</div>New sticker!`;document.body.appendChild(d);requestAnimationFrame(()=>d.style.transform='translate(-50%,-50%) scale(1)');setTimeout(()=>{d.style.transform='translate(-50%,-50%) scale(0)';setTimeout(()=>d.remove(),400)},2200)}
  function win(next,msg){miss=0;streak++;if(streak>=3)round+=1;yay();conf();award(1);talk(msg||['Great job!','Well done!','You did it!','Super builder!'][R(4)]);setTimeout(()=>{if(cur)next()},2300)}
  /* --- 1. Count & Load --- */
- function gCount(){round++;const mode=round%3===0?'how':'load',mx=round<4?5:10;
+ function gCount(){round++;const mode=G2()?['add','load','how'][round%3]:round%3===0?'how':'load',mx=G2()?(round<3?12:20):round<4?5:10;
+  if(mode==='add'){const a=1+R(G2()&&round>4?10:5),b=1+R(Math.min(10,20-a)),n=a+b;const opts=shuf([...new Set([n,n-1>0?n-1:n+2,n+1,n+2])]).slice(0,3);if(!opts.includes(n))opts[0]=n;Q(`${a} + ${b} = ?`);talk(`${NUM[a]} trucks plus ${NUM[b]} trucks. How many trucks?`);
+   const grp=k=>`<div class="mgRow" style="max-width:300px">${Array.from({length:k},()=>'<span style="font-size:clamp(26px,6vw,40px)">🚚</span>').join('')}</div>`;
+   A().innerHTML=`<div class="mgRow" style="align-items:center">${grp(a)}<span class="mgCount">+</span>${grp(b)}</div><div class="mgRow">${shuf(opts).map(k=>`<button class="mgBtn" data-n="${k}">${k}</button>`).join('')}</div>`;
+   A().querySelectorAll('[data-n]').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.n;talk(NUM[k]);if(k===n){bt.classList.add('ok');win(gCount,`Yes! ${NUM[a]} plus ${NUM[b]} is ${NUM[n]}!`)}else{bt.classList.add('no');oops();miss1(A().querySelector(`[data-n="${n}"]`));setTimeout(()=>bt.classList.remove('no'),400)}});return}
   if(mode==='load'){const n=1+R(mx),it=['🪨','🧱','🪵','📦'][R(4)],nm={'🪨':'rocks','🧱':'bricks','🪵':'logs','📦':'boxes'}[it];let c=0;Q(`Load ${n} ${n===1?nm.slice(0,-1):nm}!`);talk(`Load ${NUM[n]} ${n===1?nm.slice(0,-1):nm} on the dump truck!`);
-   A().innerHTML=`<div class="mgCount" id="mgC">0</div><div class="mgTruck"><div class="mgBed" id="mgBed"></div>${pic(0)}</div><div class="mgPile">${Array.from({length:Math.min(12,n+3)},(_,i)=>`<button data-i="${i}">${it}</button>`).join('')}</div>`;
+   A().innerHTML=`<div class="mgCount" id="mgC">0</div><div class="mgTruck"><div class="mgBed" id="mgBed"></div>${pic(0)}</div><div class="mgPile">${Array.from({length:Math.min(G2()?22:12,n+3)},(_,i)=>`<button data-i="${i}">${it}</button>`).join('')}</div>`;
    A().querySelectorAll('.mgPile button').forEach(b=>b.onclick=()=>{if(c>=n)return;c++;b.classList.add('gone');pop();$m('#mgBed').insertAdjacentHTML('beforeend',`<span>${it}</span>`);$m('#mgC').textContent=c;talk(NUM[c]);if(c===n)setTimeout(()=>win(gCount,`${NUM[n]}! The truck is full!`),700)})}
   else{const n=1+R(mx),opts=shuf([...new Set([n,Math.max(1,n-1-R(2)),Math.min(10,n+1+R(2))])]).slice(0,3);if(!opts.includes(n))opts[0]=n;Q('How many trucks?');talk('How many trucks can you see?');
    A().innerHTML=`<div class="mgRow" style="max-width:640px">${Array.from({length:n},()=>`<span style="font-size:clamp(40px,10vw,64px)">🚚</span>`).join('')}</div><div class="mgRow">${shuf(opts).map(k=>`<button class="mgBtn" data-n="${k}">${k}</button>`).join('')}</div>`;
@@ -2227,19 +2233,27 @@ const MG=(()=>{
  /* --- 2. Sort the Materials (color, then shape) --- */
  const COL=[['red','#ef3b5a'],['blue','#2f7cf6'],['yellow','#ffc21a'],['green','#2fae5a']],SHP=['circle','square','triangle','star'];
  const shp=(s,c)=>`<svg class="mgShape" viewBox="0 0 40 40">${s==='circle'?`<circle cx="20" cy="20" r="17" fill="${c}"/>`:s==='square'?`<rect x="4" y="4" width="32" height="32" rx="4" fill="${c}"/>`:s==='triangle'?`<path d="M20 3L37 36H3z" fill="${c}"/>`:`<path d="M20 2l5.3 11.5 12.5 1.4-9.3 8.5 2.6 12.4L20 29.6 8.9 35.8l2.6-12.4-9.3-8.5 12.5-1.4z" fill="${c}"/>`}</svg>`;
- function gSort(){round++;const byShape=round>4&&round%2===0,k=round<3?2:3,cs=shuf(COL).slice(0,k),ss=shuf(SHP).slice(0,k),t=R(k),mat=['🧱','🪨','🪵','🔩','📦'][R(5)];
+ function gSort(){round++;if(G2())return gSort2();const byShape=round>4&&round%2===0,k=round<3?2:3,cs=shuf(COL).slice(0,k),ss=shuf(SHP).slice(0,k),t=R(k),mat=['🧱','🪨','🪵','🔩','📦'][R(5)];
   const trucks=cs.map((c,i)=>({c:byShape?['#ffc21a','#ffc21a','#ffc21a'][i]:c[1],cn:c[0],s:ss[i]}));const tg=trucks[t];
   Q(byShape?`Which truck has the ${tg.s}?`:`Put it in the ${tg.cn} truck!`);talk(byShape?`Find the truck with the ${tg.s}!`:`Put the material in the ${tg.cn} truck!`);
   A().innerHTML=`<div class="mgItem">${mat}</div><div class="mgRow">${trucks.map((x,i)=>`<button class="mgBtn" data-t="${i}" style="background:${byShape?'#fff':x.c+'33'};border:4px solid ${x.c}"><span style="font-size:clamp(46px,12vw,72px)">🚚</span>${byShape?shp(x.s,'#1d2a44'):shp('circle',x.c)}<small>${byShape?x.s:x.cn}</small></button>`).join('')}</div>`;
   A().querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;if(i===t){b.classList.add('ok');win(gSort,byShape?`Yes! The ${tg.s}!`:`Yes! The ${tg.cn} truck!`)}else{b.classList.add('no');oops();talk(byShape?`That is a ${trucks[i].s}. Try again!`:`That one is ${trucks[i].cn}. Try again!`);miss1(A().querySelector(`[data-t="${t}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
+ function gSort2(){const c=shuf(COL),sh=shuf(SHP),k=round<3?3:4,T=[[c[0],sh[0]],[c[0],sh[1]],[c[1],sh[0]],[c[1],sh[1]]].slice(0,k),tr=shuf(T),t=tr.findIndex(x=>x[0]===c[0]&&x[1]===sh[0]),mat=['🧱','🪨','🪵','🔩','📦'][R(5)],nm=x=>`the ${x[0][0]} truck with the ${x[1]}`;
+  Q(`The ${c[0][0]} truck with the ${sh[0]}!`);talk(`Put it in ${nm(tr[t])}!`);
+  A().innerHTML=`<div class="mgItem">${mat}</div><div class="mgRow">${tr.map((x,i)=>`<button class="mgBtn" data-t="${i}" style="background:${x[0][1]}22;border:4px solid ${x[0][1]}"><span style="font-size:clamp(40px,10vw,64px)">🚚</span>${shp(x[1],x[0][1])}<small>${x[0][0]} ${x[1]}</small></button>`).join('')}</div>`;
+  A().querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;if(i===t){b.classList.add('ok');win(gSort,`Yes! ${nm(tr[t])}!`)}else{b.classList.add('no');oops();talk(`That is ${nm(tr[i])}. Try again!`);miss1(A().querySelector(`[data-t="${t}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
  /* --- 3. Truck Jobs --- */
- function gJobs(){round++;const k=round<3?2:3,ch=shuf(TR).slice(0,k),t=R(k),tg=ch[t];Q(`Who ${tg[2]}?`);talk(`Which truck ${tg[2]}?`);
+ function gJobs(){round++;if(G2()&&round%2===0)return gJobs2();const k=G2()?4:round<3?2:3,ch=shuf(TR).slice(0,k),t=R(k),tg=ch[t];Q(`Who ${tg[2]}?`);talk(`Which truck ${tg[2]}?`);
   A().innerHTML=`<div class="mgRow">${ch.map((x,i)=>`<button class="mgBtn" data-j="${i}">${pic(x[0])}<small>${x[1]}</small></button>`).join('')}</div>`;
   A().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const i=+b.dataset.j;if(i===t){b.classList.add('ok');win(gJobs,`Yes! The ${tg[1].toLowerCase()} ${tg[2]}!`)}else{b.classList.add('no');oops();talk(`That is the ${ch[i][1].toLowerCase()}. It ${ch[i][2]}. Try again!`);miss1(A().querySelector(`[data-j="${t}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
+ function gJobs2(){const ch=shuf(TR).slice(0,3),tg=ch[0],opts=shuf(ch);Q(`What does the ${tg[1].toLowerCase()} do?`);talk(`What does the ${tg[1].toLowerCase()} do?`);
+  A().innerHTML=`<div class="mgBtn" style="pointer-events:none">${pic(tg[0])}<small>${tg[1]}</small></div><div class="mgRow" style="flex-direction:column;align-items:stretch;width:min(92vw,520px)">${opts.map((x,i)=>`<button class="mgBtn" data-j2="${i}" style="font-size:clamp(18px,4.6vw,26px)">It ${x[2]}.</button>`).join('')}</div>`;
+  A().querySelectorAll('[data-j2]').forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.j2];talk(`It ${x[2]}.`);if(x===tg){b.classList.add('ok');win(gJobs,`Yes! The ${tg[1].toLowerCase()} ${tg[2]}!`)}else{b.classList.add('no');oops();miss1(A().querySelector(`[data-j2="${opts.indexOf(tg)}"]`));setTimeout(()=>b.classList.remove('no'),400)}})}
  /* --- 4. Truck Words --- */
  const WD=[['DIG','🦾'],['SAND','⏳'],['ROCK','🪨'],['DIRT','🟫'],['BRICK','🧱'],['CRANE','🏗️'],['TRUCK','🚚'],['ROAD','🛣️'],['CONE','🚧'],['WOOD','🪵'],['PIPE','🔩'],['HAT','⛑️'],['MIX','🌀'],['LOAD','📦'],['BUILD','🏠'],['DUMP','🚛']];
- function gWords(){round++;const pool=WD.filter(w=>round<4?w[0].length<=3||w[0].length===4&&round>1:true),w=(()=>{let x;do{x=pool[R(pool.length)]}while(x[0]===gWords.last&&pool.length>1);gWords.last=x[0];return x})(),word=w[0];let p=0;
-  const extra='ABCDEFGHIJKLMNOPRSTUW'.split('').filter(c=>!word.includes(c));const tiles=shuf([...word.split(''),...shuf(extra).slice(0,round<3?1:2)]);
+ const WD2=[['CRANE','🏗️'],['MIXER','🌀'],['BRICK','🧱'],['STONE','🪨'],['GRAVEL','🪨'],['CEMENT','🌀'],['HELMET','⛑️'],['LADDER','🪜'],['SHOVEL','⛏️'],['ROLLER','🛞'],['LOADER','🚜'],['DIGGER','🦾'],['TRUCK','🚚'],['BUILD','🏠'],['BRIDGE','🌉'],['TOWER','🗼'],['WHEEL','🛞'],['HAMMER','🔨']];
+ function gWords(){round++;const pool=G2()?WD2.filter(w=>round<3?w[0].length<=5:true):WD.filter(w=>round<4?w[0].length<=3||w[0].length===4&&round>1:true),w=(()=>{let x;do{x=pool[R(pool.length)]}while(x[0]===gWords.last&&pool.length>1);gWords.last=x[0];return x})(),word=w[0];let p=0;
+  const extra='ABCDEFGHIJKLMNOPRSTUW'.split('').filter(c=>!word.includes(c));const tiles=shuf([...word.split(''),...shuf(extra).slice(0,G2()?3:round<3?1:2)]);
   Q(`Spell ${word}`);talk(`Let's spell ${word.toLowerCase()}!`);
   A().innerHTML=`<div class="mgItem" onclick="say('${word.toLowerCase()}',true)">${w[1]}</div><div class="mgSlots">${word.split('').map(()=>'<span></span>').join('')}</div><div class="mgRow">${tiles.map((c,i)=>`<button class="mgBtn" data-l="${c}" data-i="${i}">${c}</button>`).join('')}</div>`;
   const hint=()=>{const sl=A().querySelectorAll('.mgSlots span');sl.forEach((s,i)=>s.style.borderColor=i===p?'#ef3b5a':'')};hint();
@@ -2247,6 +2261,8 @@ const MG=(()=>{
  const GAMES={count:['Count & Load',gCount],sort:['Sort the Materials',gSort],jobs:['Truck Jobs',gJobs],words:['Truck Words',gWords]};
  function open(id){if(restLocked())return showRest();const g=GAMES[id];if(!g)return;cur=id;round=0;miss=0;streak=0;$m('#mgT').textContent=g[0];$m('#mgS').textContent=stars;ov.classList.remove('hidden');try{ac()}catch(e){}g[1]()}
  function close(){cur=null;ov.classList.add('hidden');A().innerHTML='';try{if(typeof fitMenu==='function')fitMenu(1)}catch(e){}}
+ const grLab=()=>{const b=$m('#mgGr');if(b)b.textContent=G2()?'📘 Grade 2+':'📗 Grade 1'};grLab();
+ $m('#mgGr').onclick=()=>{grade=G2()?1:2;SV('mgGrade',grade);grLab();talk(G2()?'Grade two and up':'Grade one');if(cur){round=0;miss=0;streak=0;setTimeout(()=>GAMES[cur][1](),900)}};
  $m('#mgBack').onclick=()=>{try{window.__SFX.click()}catch(e){}close()};
  /* --- sticker book --- */
  const book=document.createElement('div');book.id='mgBook';book.className='hidden';document.body.appendChild(book);
@@ -2259,13 +2275,17 @@ const MG=(()=>{
  const rest=document.createElement('div');rest.id='mgRest';rest.className='hidden';document.body.appendChild(rest);
  function gate(cb){const a=2+R(7),b=2+R(7);const v=prompt?null:null;const box=document.createElement('div');box.id='mgPar';box.innerHTML=`<div class="mgCard"><h3>👪 For grown-ups</h3><p>What is ${a} × ${b}?</p><div class="mgRow">${shuf([a*b,a*b+a,a*b-b,a+b]).map(x=>`<button data-g="${x}">${x}</button>`).join('')}</div><div class="mgRow" style="margin-top:10px"><button data-g="x">Cancel</button></div></div>`;document.body.appendChild(box);box.querySelectorAll('[data-g]').forEach(bt=>bt.onclick=()=>{box.remove();if(+bt.dataset.g===a*b)cb()})}
  function showRest(){if(!rest.classList.contains('hidden'))return;try{speechSynthesis.cancel()}catch(e){}rest.innerHTML=`<div class="mgCard"><div style="font-size:80px">🌙🚚💤</div><h3>Time for a break!</h3><p>The trucks are sleeping now. See you next time!</p><div class="mgRow"><button id="mgRU">👪 Grown-up</button></div></div>`;rest.classList.remove('hidden');talk('Time for a break! The trucks are sleeping. See you next time!');try{if(typeof toMenu==='function'&&window.__ST&&window.__ST()!=='menu')toMenu()}catch(e){}$m('#mgRU').onclick=()=>gate(()=>{unlockUntil.t=Date.now()+15*60000;rest.classList.add('hidden')})}
- function showParent(){gate(()=>{const box=document.createElement('div');box.id='mgPar';const L=lim(),used=Math.round(use.s/60);box.innerHTML=`<div class="mgCard"><h3>👪 Parent corner</h3><p>Played today: ${used} min</p><p>Daily play time</p><div class="mgRow">${[0,15,20,30,45,60].map(m=>`<button data-m="${m}" aria-pressed="${L===m}">${m?m+' min':'No limit'}</button>`).join('')}</div><p style="font-weight:600;font-size:14px">When time is up, a calm "Time for a break" screen appears. Grown-ups can add 15 minutes.</p><div class="mgRow"><button data-m="reset">Reset stickers</button><button data-m="ok">Done</button></div></div>`;document.body.appendChild(box);
+ function showParent(){gate(()=>{const box=document.createElement('div');box.id='mgPar';const L=lim(),used=Math.round(use.s/60);box.innerHTML=`<div class="mgCard"><h3>👪 Parent corner</h3><p>Played today: ${used} min</p><p>English level</p><div class="mgRow">${[1,2].map(g=>`<button data-gr="${g}" aria-pressed="${grade===g}">${g===1?'Grade 1':'Grade 2+'}</button>`).join('')}</div><p>Daily play time</p><div class="mgRow">${[0,15,20,30,45,60].map(m=>`<button data-m="${m}" aria-pressed="${L===m}">${m?m+' min':'No limit'}</button>`).join('')}</div><p style="font-weight:600;font-size:14px">When time is up, a calm "Time for a break" screen appears. Grown-ups can add 15 minutes.</p><div class="mgRow"><button data-m="reset">Reset stickers</button><button data-m="ok">Done</button></div></div>`;document.body.appendChild(box);
+  box.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{grade=+b.dataset.gr;SV('mgGrade',grade);grLab();box.querySelectorAll('[data-gr]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gr==b.dataset.gr))});
   box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='ok'){box.remove();return}if(m==='reset'){stars=0;SV('mgStars',0);box.remove();return}SV('mgLim',+m);box.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))})})}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-mg]');if(!b)return;const id=b.dataset.mg;try{window.__SFX.click()}catch(_){}if(id==='book')return showBook();if(id==='parent')return showParent();open(id)},true);
  if(restLocked())setTimeout(showRest,1500);
  return{open,close,award,showBook,stars:()=>stars,round:()=>round,cur:()=>cur};
 })();
 window.MG=MG;
+(function(){const strip=t=>t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D★▶◀▲▼⚡]/gu,' ').replace(/\s+/g,' ').trim();
+ function labelOf(b){const a=b.getAttribute('aria-label');if(a)return strip(a);const c=b.cloneNode(true);c.querySelectorAll('small,.st,svg,img,.lvs').forEach(e=>e.remove());let t=strip(c.textContent||'');if(!t){const sm=b.querySelector('small');t=sm?strip(sm.textContent):''}return t.length>1&&t.length<70?t:''}
+ document.addEventListener('click',e=>{const b=e.target.closest('button,.opt,[role=button]');if(!b||b.closest('.joy,.dpad,.ped,[data-l],[data-n],#mgA'))return;const t0=performance.now();setTimeout(()=>{if((window.__sayT||0)>=t0-5)return;const l=labelOf(b);if(l)try{say(l,true)}catch(_){}},40)},false)})();
 
 </script>
 </body>
